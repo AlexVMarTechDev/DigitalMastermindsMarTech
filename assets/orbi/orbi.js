@@ -423,7 +423,7 @@
       case 'wave': wave(); break;
       case 'vertical': if (tag.arg && cfg.verticals[tag.arg]) { S.vertical = tag.arg; save(); } break;
       case 'estimate':
-        if (tag.arg && cfg.tiers[tag.arg]) { S.tier = tag.arg; add({ type: 'estimate', tier: tag.arg }); track('estimate_shown', { tier: tag.arg, vertical: S.vertical }); }
+        if (tag.arg && cfg.tiers[tag.arg]) { S.tier = tag.arg; add({ type: 'estimate', tier: tag.arg, vertical: S.vertical || pageVertical }); track('estimate_shown', { tier: tag.arg, vertical: S.vertical }); }
         break;
       case 'point':
         if (tag.arg === 'calculator') {
@@ -507,12 +507,13 @@
     }
     box = el('div', { class: 'orbi-card' });
     if (c.type === 'estimate') {
-      var t = cfg.tiers[c.tier];
-      box.innerHTML = '<p class="orbi-k">Pre-scope estimate</p><h3>' + esc(t.name) + ' <span style="font-weight:500;color:#A9A1BE">· ' + esc(t.tagline) + '</span></h3>' +
-        '<p class="orbi-price">' + range(t.monthly) + ' <small>/ month</small></p>' +
-        '<p style="margin:0;font-size:13.5px;color:#D9D4E3">plus a one-time setup of about ' + range(t.setup) + '. Up to ' + t.conversations.toLocaleString('en-US') + ' agent conversations a month.</p>' +
+      var t = cfg.tiers[c.tier], v = c.vertical || S.vertical || pageVertical, f = (cfg.niche && cfg.niche[v]) || 1;
+      var adj = function (r) { return r.map(function (n) { return Math.round(n * f); }); };
+      box.innerHTML = '<p class="orbi-k">Starting price point' + (v && cfg.verticals[v] && v !== 'other' ? ' · ' + esc(cfg.verticals[v]) : '') + '</p><h3>' + esc(t.name) + ' <span style="font-weight:500;color:#A9A1BE">· ' + esc(t.tagline) + '</span></h3>' +
+        '<p class="orbi-price">' + range(adj(t.monthly)) + ' <small>/ month</small></p>' +
+        '<p style="margin:0;font-size:13.5px;color:#D9D4E3">AI agents only at the low end, with digital marketing at the high end. One-time setup ' + range(adj(t.setup)) + '. Up to ' + t.conversations.toLocaleString('en-US') + ' agent conversations a month.</p>' +
         '<ul>' + t.includes.slice(0, 4).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
-        '<p class="orbi-fine">A range, not a quote. Your final scope comes after your DMM Diagnosis. Ad spend is separate.</p>';
+        '<p class="orbi-fine">Starting points, not a quote. Your plan is tailored to your needs after your DMM Diagnosis. Ad spend is separate.</p>';
       var act = el('div', { class: 'orbi-actions' });
       act.appendChild(linkBtn('Open the calculator', CALC_URL, '', 'calculator_click'));
       act.appendChild(linkBtn('Book a discovery call', bookingUrl(), 'ghost', 'book_click'));

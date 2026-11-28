@@ -3,7 +3,7 @@
 import { streamChat } from './chat.js';
 import { synthesize } from './tts.js';
 import { submitLead } from './lead.js';
-import { TIERS, VERTICALS, normalizeTier, normalizeVertical } from './pricing.js';
+import { NICHE, TIERS, VERTICALS, normalizeTier, normalizeVertical } from './pricing.js';
 import { allow, clientIp, issueSession, verifySession, verifyTurnstile } from './security.js';
 import { BadRequest, cleanLead, cleanMessages } from './validate.js';
 import { logEvent, logSession, logTurn, markLead, purgeOld } from './store.js';
@@ -68,6 +68,7 @@ async function route(request, env, ctx) {
       autoOpenVerticalPages: env.AUTO_OPEN_VERTICAL_PAGES === 'true',
       bookingUrl: env.BOOKING_URL || BOOKING_URL,
       tiers: TIERS,
+      niche: NICHE,
       verticals: VERTICALS,
     }, 200, { 'Cache-Control': 'public, max-age=300' });
   }

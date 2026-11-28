@@ -9,7 +9,7 @@ import { cleanSpeechText, synthesize } from '../src/tts.js';
 import { HubSpot } from '../src/hubspot.js';
 import { noteHtml, submitLead } from '../src/lead.js';
 import { DEFAULT_SYSTEM_PROMPT } from '../src/knowledge.js';
-import { normalizeTier, normalizeVertical, verticalForPath } from '../src/pricing.js';
+import { normalizeTier, normalizeVertical, rangesFor, verticalForPath } from '../src/pricing.js';
 
 const ORIGIN = 'https://www.dmmkt.tech';
 const baseEnv = { SESSION_SECRET: 'test-secret', ALLOWED_ORIGINS: ORIGIN, ALLOW_NO_TURNSTILE: 'true' };
@@ -43,10 +43,17 @@ test('knowledge base keeps the brand rules', () => {
   assert.match(DEFAULT_SYSTEM_PROMPT, /Never say, write or spell out any phone number/);
   assert.match(DEFAULT_SYSTEM_PROMPT, /info@dmmkt\.tech/);
   assert.match(DEFAULT_SYSTEM_PROMPT, /support@dmmkt\.tech/);
-  assert.match(DEFAULT_SYSTEM_PROMPT, /\$800–\$2,000 per month/);
-  assert.match(DEFAULT_SYSTEM_PROMPT, /\$2,500–\$5,000 per month/);
-  assert.match(DEFAULT_SYSTEM_PROMPT, /\$6,000–\$10,000 per month/);
+  assert.match(DEFAULT_SYSTEM_PROMPT, /starting at \$800–\$2,300 per month/);
+  assert.match(DEFAULT_SYSTEM_PROMPT, /starting at \$1,800–\$4,300 per month/);
+  assert.match(DEFAULT_SYSTEM_PROMPT, /starting at \$3,500–\$7,500 per month/);
+  assert.match(DEFAULT_SYSTEM_PROMPT, /Growth for a franchise starts at \$2,160–\$5,160/);
   assert.doesNotMatch(DEFAULT_SYSTEM_PROMPT, /917|498[\s-]?2737/);
+});
+
+test('ranges match the calculator, with industry multipliers', () => {
+  assert.deepEqual(rangesFor('foundation', 'med-spas'), { monthly: [800, 2300], setup: [1500, 4000], factor: 1 });
+  assert.deepEqual(rangesFor('full', 'franchises').monthly, [4200, 9000]);
+  assert.deepEqual(rangesFor('growth', 'health-wellness').setup, [2850, 6175]);
 });
 
 test('pricing helpers normalize tags and page slugs', () => {
@@ -226,7 +233,8 @@ test('config is public and exposes tiers but no secrets', async () => {
   const { res } = await call('/api/orbi/config', { method: 'GET', env: { ...baseEnv, ANTHROPIC_API_KEY: 'sk-secret', TURNSTILE_SITE_KEY: 'site' } });
   const j = await res.json();
   assert.equal(j.turnstileSiteKey, 'site');
-  assert.equal(j.tiers.growth.monthly[0], 2500);
+  assert.equal(j.tiers.growth.monthly[0], 1800);
+  assert.equal(j.niche.franchises, 1.2);
   assert.ok(!JSON.stringify(j).includes('sk-secret'));
 });
 

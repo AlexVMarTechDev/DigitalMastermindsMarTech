@@ -1,9 +1,10 @@
 // Tier pricing used by Orbi for pre-scope estimates.
 //
-// Monthly ranges come from the Orbi build spec (section 6). Setup-fee ranges and
-// conversation allowances come from the customer calculator (customer-calculator.html,
-// TIERS): the low end is a single service line (AI agents only), the high end is
-// digital marketing plus AI agents together. Keep both files in step when prices change.
+// Every number matches the customer calculator (customer-calculator.html, TIERS and IND):
+// the low end of each range is AI agents only, the high end is digital marketing plus
+// AI agents together, and industries with more complex setups carry the calculator's
+// multiplier. These are starting price points; each client's plan is tailored after the
+// diagnosis. When prices change, update both files.
 //
 // The browser widget reads these through GET /api/orbi/config, so this file is the
 // single source for the numbers Orbi shows in its estimate card.
@@ -13,8 +14,8 @@ export const TIERS = {
     id: 'foundation',
     name: 'Foundation',
     tagline: 'Establish a presence',
-    monthly: [800, 2000],
-    setup: [1500, 4000],
+    ai: { setup: 1500, monthly: 800 },
+    dm: { setup: 2500, monthly: 1500 },
     conversations: 400,
     diagnosis: 'A focused look at how potential clients reach you today',
     includes: [
@@ -27,8 +28,8 @@ export const TIERS = {
     id: 'growth',
     name: 'Growth',
     tagline: 'Be visible',
-    monthly: [2500, 5000],
-    setup: [3000, 6500],
+    ai: { setup: 3000, monthly: 1800 },
+    dm: { setup: 3500, monthly: 2500 },
     conversations: 1200,
     diagnosis: 'Adds where potential clients drop off and how nearby competitors compare',
     includes: [
@@ -43,8 +44,8 @@ export const TIERS = {
     id: 'full',
     name: 'Full Journey',
     tagline: 'Goal-based performance',
-    monthly: [6000, 10000],
-    setup: [5000, 10000],
+    ai: { setup: 5000, monthly: 3500 },
+    dm: { setup: 5000, monthly: 4000 },
     conversations: 3000,
     diagnosis: 'A complete review of all five stages, from awareness to loyalty',
     includes: [
@@ -57,7 +58,24 @@ export const TIERS = {
   },
 };
 
+// Base ranges: [AI agents only, digital marketing + AI agents].
+for (const t of Object.values(TIERS)) {
+  t.monthly = [t.ai.monthly, t.ai.monthly + t.dm.monthly];
+  t.setup = [t.ai.setup, t.ai.setup + t.dm.setup];
+}
+
 export const TIER_IDS = Object.keys(TIERS);
+
+// Industry multipliers from the calculator (IND[...].niche). Unlisted industries are 1.0.
+export const NICHE = { 'health-wellness': 0.95, 'law-firms': 1.1, franchises: 1.2 };
+
+// Ranges for one tier, adjusted for the visitor's industry when known.
+export function rangesFor(tierId, vertical) {
+  const t = TIERS[tierId];
+  const f = NICHE[vertical] || 1;
+  const adj = (r) => r.map((n) => Math.round(n * f));
+  return { monthly: adj(t.monthly), setup: adj(t.setup), factor: f };
+}
 
 // HubSpot `dmm_vertical` enumeration values (checked against the portal).
 export const VERTICALS = {
@@ -114,6 +132,6 @@ export function formatRange([lo, hi]) {
 export function pricingTable() {
   return TIER_IDS.map((id) => {
     const t = TIERS[id];
-    return `- ${t.name} (tag id "${id}"): about ${formatRange(t.monthly)} per month, plus a one-time setup fee of about ${formatRange(t.setup)}. Up to ${t.conversations.toLocaleString('en-US')} agent conversations a month. Diagnosis depth: ${t.diagnosis}. Includes: ${t.includes.join('; ')}.`;
-  }).join('\n');
+    return `- ${t.name} (tag id "${id}"): starting at ${formatRange(t.monthly)} per month (AI agents only at the low end, AI agents plus digital marketing at the high end), plus a one-time setup fee of ${formatRange(t.setup)}. Up to ${t.conversations.toLocaleString('en-US')} agent conversations a month. Diagnosis depth: ${t.diagnosis}. Includes: ${t.includes.join('; ')}.`;
+  }).join('\n') + `\nIndustry adjustments (applied to every figure above, as in the calculator): Health & Wellness x0.95, Law Firms x1.1, Franchises & Multi-Locations x1.2, all other industries x1.0. Example: Growth for a franchise starts at ${formatRange(rangesFor('growth', 'franchises').monthly)} per month.`;
 }

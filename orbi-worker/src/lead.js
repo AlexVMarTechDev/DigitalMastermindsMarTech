@@ -3,7 +3,7 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import { HubSpot } from './hubspot.js';
-import { TIERS, VERTICALS, formatRange, normalizeTier, normalizeVertical } from './pricing.js';
+import { TIERS, VERTICALS, formatRange, normalizeTier, normalizeVertical, rangesFor } from './pricing.js';
 import { DEFAULT_MODEL } from './chat.js';
 import { stripPhones } from './validate.js';
 
@@ -56,7 +56,7 @@ export function noteHtml({ lead, vertical, tier, summary, transcript, page, attr
     ['Source', 'Orbi website assistant'],
     ['Page', page || '/'],
     ['Vertical', vertical ? `${VERTICALS[vertical]} (${vertical})` : 'not identified'],
-    ['Estimated tier', t ? `${t.name}: ${formatRange(t.monthly)}/mo + ${formatRange(t.setup)} setup (pre-scope, before diagnosis)` : 'not estimated'],
+    ['Estimated tier', t ? `${t.name}: starting at ${formatRange(rangesFor(tier, vertical).monthly)}/mo + ${formatRange(rangesFor(tier, vertical).setup)} setup (pre-scope, before diagnosis)` : 'not estimated'],
     ['Wants a call', wantsCall ? 'yes' : 'not stated'],
   ];
   if (summary) {

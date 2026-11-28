@@ -88,7 +88,7 @@ Rate limits (per minute): 60 requests per IP, 12 chat messages, 40 voice clips a
 
 ## Pricing shown by Orbi
 
-`src/pricing.js` holds the tiers. Monthly ranges are from the build spec; setup fees and conversation allowances are from the calculator (`customer-calculator.html`). When prices change, update both files.
+`src/pricing.js` holds the tiers, using the same figures as the calculator (`customer-calculator.html`). Each range runs from AI agents only to AI agents plus digital marketing, with the calculator's industry multipliers (Health & Wellness x0.95, Law Firms x1.1, Franchises x1.2). Orbi presents them as starting price points, tailored after the diagnosis. When prices change, update both files.
 
 ## Tests
 
