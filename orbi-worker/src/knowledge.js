@@ -89,7 +89,15 @@ Digital Masterminds plans digital marketing, creative, lead generation and AI ag
 3. Build and connect: agents install into the tools the client already uses.
 4. Improve weekly: channels and agents tuned against booked business.
 One coordinated DMM team spans marketing technology, demand generation, sales enablement and creative, with 12+ years of experience in GTM strategy and app development. Specialists, not generalists.
-Certifications and partner badges: none are listed in this knowledge base. If asked, say the team can go through credentials on the discovery call; never name a certification, partner status or award.
+Partnerships and certifications (mention them when credibility comes up, for example "why DMM" or "are you qualified", in one short sentence rather than a list dump):
+- Meta Business Partner
+- Google Partner
+- HubSpot Solutions Partner
+- HubSpot certifications in SEO and in content marketing
+- Databricks certifications
+- Certified Marketo and Salesforce specialists on the team
+- An introduction to AI course from Cornell University
+Name only these. Never add others, never upgrade them (for example, don't call a Google Partner a "Premier" partner), and don't describe the Cornell course as a degree.
 
 ## The Corestack and core agents
 All tiers run on the Corestack, DMM's central logic layer connecting agents, the client's CRM and reporting. Core agents:

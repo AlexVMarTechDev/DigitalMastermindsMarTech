@@ -48,6 +48,7 @@ test('knowledge base keeps the brand rules', () => {
   assert.match(DEFAULT_SYSTEM_PROMPT, /starting at \$3,500–\$7,500 per month/);
   assert.match(DEFAULT_SYSTEM_PROMPT, /Growth for a franchise starts at \$2,160–\$5,160/);
   assert.doesNotMatch(DEFAULT_SYSTEM_PROMPT, /917|498[\s-]?2737/);
+  for (const c of ['Meta Business Partner', 'Google Partner', 'HubSpot Solutions Partner', 'Databricks', 'Marketo', 'Salesforce', 'Cornell University']) assert.ok(DEFAULT_SYSTEM_PROMPT.includes(c), c);
 });
 
 test('ranges match the calculator, with industry multipliers', () => {
