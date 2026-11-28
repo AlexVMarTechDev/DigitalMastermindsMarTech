@@ -1,0 +1,20 @@
+{
+  "name": "orbi-worker",
+  "version": "1.0.0",
+  "description": "Orbi homepage agent for dmmkt.tech (Cloudflare Worker)",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "wrangler deploy --dry-run --outdir=.wrangler/dry"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.0"
+  },
+  "private": true,
+  "type": "module"
+}

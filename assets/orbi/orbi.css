@@ -1,0 +1,150 @@
+/* Orbi: Digital Masterminds site assistant. Loaded by /assets/orbi/orbi.js after the page. */
+#orbi-root{
+  --o-bg:#120F1C;--o-raised:#1C1829;--o-border:#2E2742;--o-text:#EDE6FA;--o-soft:#A9A1BE;
+  --o-violet:#6D28D9;--o-amethyst:#8B5CF6;--o-lavender:#C9B6F5;--o-user:#6D28D9;
+  --o-gap:20px;--o-lift:0px;
+  position:fixed;right:var(--o-gap);bottom:calc(var(--o-gap) + var(--o-lift));z-index:2147482000;
+  font:400 15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--o-text);
+  transition:bottom .25s ease;
+}
+#orbi-root *,#orbi-root *::before,#orbi-root *::after{box-sizing:border-box}
+#orbi-root [hidden]{display:none!important}
+#orbi-root button{font:inherit;color:inherit;cursor:pointer}
+#orbi-root :focus-visible{outline:3px solid var(--o-lavender);outline-offset:2px}
+
+/* Launcher */
+.orbi-launch{position:relative;display:block;width:92px;height:92px;padding:0;border:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 45%,rgba(139,92,246,.35),rgba(18,15,28,.0) 70%);filter:drop-shadow(0 10px 22px rgba(76,29,149,.45))}
+.orbi-launch .orbi-av{width:108px;height:108px;margin:-8px}
+.orbi-launch:hover{transform:translateY(-2px)}
+.orbi-launch-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.orbi-nudge{position:absolute;right:100px;bottom:24px;width:max-content;max-width:240px;padding:11px 34px 11px 14px;border-radius:16px 16px 4px 16px;
+  background:#fff;color:#171321;font-size:14px;line-height:1.4;box-shadow:0 12px 30px rgba(23,19,33,.22);border:1px solid rgba(76,29,149,.14);
+  animation:orbiPop .35s ease both}
+.orbi-nudge button.orbi-nudge-open{all:unset;cursor:pointer;display:block}
+.orbi-nudge .orbi-nudge-x{position:absolute;top:6px;right:6px;width:24px;height:24px;border:0;border-radius:50%;background:transparent;color:#5B546C;font-size:16px;line-height:1}
+.orbi-nudge .orbi-nudge-x:hover{background:#EDE6FA}
+
+/* Panel */
+.orbi-panel{position:absolute;right:0;bottom:0;width:390px;height:min(640px,calc(100vh - 2 * var(--o-gap) - var(--o-lift)));
+  display:flex;flex-direction:column;overflow:hidden;border-radius:22px;background:var(--o-bg);border:1px solid var(--o-border);
+  box-shadow:0 28px 60px rgba(10,8,18,.5);animation:orbiPop .28s ease both;transform-origin:bottom right}
+#orbi-root.is-expanded .orbi-panel{width:min(780px,calc(100vw - 2 * var(--o-gap)));height:calc(100vh - 2 * var(--o-gap) - var(--o-lift))}
+.orbi-head{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-bottom:1px solid var(--o-border);
+  background:linear-gradient(180deg,rgba(109,40,217,.28),rgba(109,40,217,0))}
+.orbi-head .orbi-av{width:58px;height:58px;flex:0 0 58px}
+.orbi-stage{display:none}
+#orbi-root.is-expanded .orbi-head .orbi-av{display:none}
+#orbi-root.is-expanded .orbi-stage{display:flex;justify-content:center;padding:8px 0 0;background:radial-gradient(ellipse at 50% 60%,rgba(139,92,246,.28),rgba(18,15,28,0) 65%)}
+#orbi-root.is-expanded .orbi-stage .orbi-av{width:170px;height:170px}
+.orbi-title{flex:1;min-width:0}
+.orbi-name{font:700 17px/1.2 Poppins,Inter,Arial,sans-serif;color:#fff;margin:0}
+.orbi-status{font-size:12.5px;color:var(--o-soft);margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orbi-status::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#34D399;margin-right:6px;vertical-align:1px}
+.orbi-tools{display:flex;gap:4px}
+.orbi-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--o-soft)}
+.orbi-icon:hover{background:var(--o-raised);color:#fff}
+.orbi-icon svg{width:20px;height:20px}
+.orbi-voice[aria-pressed="true"]{color:#fff;background:rgba(139,92,246,.25);border-color:rgba(201,182,245,.35)}
+
+.orbi-log{flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;overscroll-behavior:contain}
+.orbi-msg{max-width:86%;padding:10px 14px;border-radius:18px;white-space:normal;word-wrap:break-word}
+.orbi-msg p{margin:0 0 8px}.orbi-msg p:last-child{margin:0}
+.orbi-msg ul{margin:4px 0 8px;padding-left:18px}
+.orbi-msg a{color:var(--o-lavender)}
+.orbi-msg.bot{align-self:flex-start;background:var(--o-raised);border:1px solid var(--o-border);border-bottom-left-radius:6px}
+.orbi-msg.user{align-self:flex-end;background:var(--o-user);color:#fff;border-bottom-right-radius:6px}
+.orbi-msg.err{border-color:#7f1d1d;background:#2a1215}
+.orbi-typing{display:inline-flex;gap:4px;padding:4px 0}
+.orbi-typing i{width:7px;height:7px;border-radius:50%;background:var(--o-lavender);opacity:.5;animation:orbiDot 1s infinite}
+.orbi-typing i:nth-child(2){animation-delay:.15s}.orbi-typing i:nth-child(3){animation-delay:.3s}
+
+.orbi-chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 4px}
+.orbi-chip{padding:8px 13px;border-radius:999px;border:1px solid rgba(201,182,245,.35);background:transparent;font-size:13.5px;color:var(--o-text)}
+.orbi-chip:hover{background:rgba(139,92,246,.2);border-color:var(--o-lavender)}
+
+.orbi-card{align-self:stretch;padding:14px;border-radius:16px;background:linear-gradient(160deg,#241c3b,#1a1528);border:1px solid rgba(201,182,245,.25)}
+.orbi-card h3{margin:0 0 2px;font:700 15px/1.3 Poppins,Inter,Arial,sans-serif;color:#fff}
+.orbi-card .orbi-k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--o-lavender);margin:0 0 6px}
+.orbi-card .orbi-price{font:700 22px/1.2 Poppins,Inter,Arial,sans-serif;color:#fff;margin:6px 0 2px}
+.orbi-card .orbi-price small{font:500 13px Inter,Arial,sans-serif;color:var(--o-soft)}
+.orbi-card .orbi-fine{font-size:12.5px;color:var(--o-soft);margin:8px 0 0}
+.orbi-card ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:#D9D4E3}
+.orbi-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.orbi-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:999px;border:1px solid var(--o-violet);
+  background:var(--o-violet);color:#fff!important;font:600 14px/1.2 Inter,Arial,sans-serif;text-decoration:none}
+.orbi-btn:hover{background:#7C3AED}
+.orbi-btn.ghost{background:transparent;border-color:rgba(201,182,245,.45);color:var(--o-text)!important}
+.orbi-btn.ghost:hover{background:rgba(139,92,246,.18)}
+
+.orbi-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.orbi-form label{display:grid;gap:3px;font-size:12.5px;color:var(--o-soft)}
+.orbi-form label.full{grid-column:1/-1}
+.orbi-form input[type=text],.orbi-form input[type=email]{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--o-border);background:#0E0B16;color:#fff;font:inherit;font-size:14px}
+.orbi-form input:focus{border-color:var(--o-amethyst);outline:none}
+.orbi-form .orbi-consent{grid-column:1/-1;display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.45;color:#D9D4E3}
+.orbi-form .orbi-consent input{margin-top:2px;width:17px;height:17px;flex:0 0 17px;accent-color:var(--o-amethyst)}
+.orbi-form .orbi-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.orbi-form .orbi-form-msg{grid-column:1/-1;font-size:13px;color:#FCA5A5;min-height:0;margin:0}
+.orbi-form .orbi-btn{grid-column:1/-1}
+
+.orbi-compose{display:flex;gap:8px;align-items:flex-end;padding:10px 12px 8px;border-top:1px solid var(--o-border)}
+.orbi-compose textarea{flex:1;resize:none;max-height:120px;min-height:44px;padding:11px 14px;border-radius:14px;border:1px solid var(--o-border);background:#0E0B16;color:#fff;font:inherit;font-size:15px;line-height:1.4}
+.orbi-compose textarea:focus{border-color:var(--o-amethyst);outline:none}
+.orbi-send{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:14px;border:0;background:var(--o-violet);color:#fff}
+.orbi-send:disabled{opacity:.45;cursor:default}
+.orbi-send svg{width:20px;height:20px}
+.orbi-foot{padding:0 14px 10px;font-size:11.5px;color:var(--o-soft)}
+.orbi-foot a{color:var(--o-soft)}
+.orbi-ts{padding:0 12px}
+
+/* Highlight for things Orbi points at */
+.orbi-spotlight{outline:3px solid #8B5CF6!important;outline-offset:6px!important;border-radius:12px;animation:orbiSpot 1.2s ease-in-out 3}
+
+/* Avatar */
+.orbi-av{display:block;overflow:visible}
+.orbi-av .o-wing{transform-box:fill-box}
+.orbi-av .o-wing-l{transform-origin:100% 70%}
+.orbi-av .o-wing-r{transform-origin:0% 70%}
+.orbi-av .o-arm{transform-box:fill-box;transform-origin:0% 50%;transform:rotate(var(--o-point,0deg)) scaleX(0);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.orbi-av[data-state="pointing"] .o-arm{transform:rotate(var(--o-point,0deg)) scaleX(1)}
+.orbi-av .o-mouth{fill:#F4EEFF;stroke:#F4EEFF;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.orbi-av .o-mouth.line{fill:none}
+.orbi-av .o-eye{transform-box:fill-box;transform-origin:50% 50%}
+.orbi-av .o-bulb{transition:fill .3s}
+.orbi-av[data-state="thinking"] .o-bulb,.orbi-av[data-state="listening"] .o-bulb{fill:#F5D0FE}
+
+@media (prefers-reduced-motion:no-preference){
+  .orbi-av .o-float{animation:orbiFloat 4.5s ease-in-out infinite;transform-box:view-box;transform-origin:50% 50%}
+  .orbi-av .o-wing-l{animation:orbiFlapL var(--o-flap,2.6s) ease-in-out infinite}
+  .orbi-av .o-wing-r{animation:orbiFlapR var(--o-flap,2.6s) ease-in-out infinite}
+  .orbi-av[data-state="thinking"]{--o-flap:1s}
+  .orbi-av[data-state="talking"]{--o-flap:1.8s}
+  .orbi-av[data-state="listening"] .o-float{animation-duration:3s}
+  .orbi-av.is-waving .o-wing-r{animation:orbiWave .45s ease-in-out 4}
+  .orbi-av[data-state="thinking"] .o-eyes{transform:translateY(-2.5px);transition:transform .3s}
+  .orbi-av[data-state="listening"] .o-eyes{transform:scale(1.06);transform-box:fill-box;transform-origin:50% 50%;transition:transform .3s}
+}
+@keyframes orbiFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes orbiFlapL{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+@keyframes orbiFlapR{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
+@keyframes orbiWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-32deg)}}
+@keyframes orbiPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes orbiDot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+@keyframes orbiSpot{0%,100%{outline-color:rgba(139,92,246,.35)}50%{outline-color:#8B5CF6}}
+@media (prefers-reduced-motion:reduce){
+  #orbi-root,.orbi-panel,.orbi-nudge,.orbi-log{animation:none!important;transition:none!important;scroll-behavior:auto}
+  .orbi-spotlight{animation:none}
+}
+
+/* Phones: the panel takes the screen */
+@media (max-width:600px){
+  #orbi-root{--o-gap:14px}
+  .orbi-launch{width:72px;height:72px}.orbi-launch .orbi-av{width:84px;height:84px;margin:-6px}
+  .orbi-nudge{right:78px;bottom:14px;max-width:200px}
+  #orbi-root.is-open{inset:0;right:0;bottom:0}
+  #orbi-root.is-open .orbi-panel,#orbi-root.is-open.is-expanded .orbi-panel{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border-radius:0;border:0}
+  .orbi-expand{display:none!important}
+  .orbi-compose textarea{font-size:16px}
+}
+@media print{#orbi-root{display:none}}

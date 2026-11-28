@@ -8,6 +8,8 @@ Static site, ready for Cloudflare Pages. No build step is needed.
 |---|---|
 | `*.html` | 27 pages. Cloudflare Pages serves them at clean URLs (`/med-spas`, `/contact-us`, ...). |
 | `assets/` | Images (WebP), self-hosted fonts (`assets/fonts/*.woff2`) and the share image. |
+| `assets/orbi/` | Orbi, the site assistant: chat widget and animated avatar, loaded on every page. |
+| `orbi-worker/` | Orbi's Cloudflare Worker (Claude, voice, HubSpot leads). Deployed separately with Wrangler; see `orbi-worker/README.md`. Not part of the Pages site. |
 | `404.html` | Branded "page not found" page. |
 | `robots.txt`, `sitemap.xml` | Search engine files, pointing at https://www.dmmkt.tech. |
 | `_headers` | Security headers and browser caching for assets and fonts. |
@@ -33,6 +35,7 @@ Every page has a meta description, a canonical URL on https://www.dmmkt.tech, an
 - [ ] LinkedIn Campaign Manager: confirm the Insight Tag domain is `www.dmmkt.tech`.
 - [ ] Phone: test the "Call us" buttons, which dial +1 917 498 2737.
 - [ ] Have counsel review the Privacy Policy, especially the recording-consent and retention sections. Make sure the voice agent opens each call with the recording notice.
+- [ ] Orbi: deploy `orbi-worker/` (steps in `orbi-worker/README.md`). Until then the widget stays hidden. Add Orbi's two session-storage items to `DMM-Cookie-Register.xlsx` (they're already on `/cookies`).
 - [ ] Consent banner: the LinkedIn tag currently loads without consent. Add a consent tool and keep `DMM-Cookie-Register.xlsx` and the table on `/cookies` up to date.
 
 ## After launch

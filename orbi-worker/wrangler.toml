@@ -1,0 +1,57 @@
+name = "orbi"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Serve the API on the same domain as the Pages site, so the widget needs no CORS.
+routes = [
+  { pattern = "www.dmmkt.tech/api/orbi/*", zone_name = "dmmkt.tech" }
+]
+
+[vars]
+CLAUDE_MODEL = "claude-opus-5-5"
+CLAUDE_EFFORT = "low"
+ELEVENLABS_MODEL = "eleven_flash_v2_5"
+# ELEVENLABS_VOICE_ID = ""          # open question: pick Orbi's voice, then set it here
+TURNSTILE_SITE_KEY = ""             # public site key from the Turnstile dashboard
+ALLOWED_ORIGINS = "https://www.dmmkt.tech"
+AUTO_OPEN_VERTICAL_PAGES = "false"  # open question: "true" opens Orbi on vertical pages
+# HUBSPOT_TIER_PROPERTY = ""        # optional custom contact property for the estimated tier
+
+# Secrets (set with `npx wrangler secret put NAME`, never in this file):
+#   ANTHROPIC_API_KEY, ELEVENLABS_API_KEY, HUBSPOT_TOKEN, TURNSTILE_SECRET, SESSION_SECRET
+
+# Optional: override the system prompt without a deploy (key "system_prompt").
+# [[kv_namespaces]]
+# binding = "ORBI_KV"
+# id = "<kv namespace id>"
+
+# Phase 3: conversation logs and analytics.
+# [[d1_databases]]
+# binding = "ORBI_DB"
+# database_name = "orbi"
+# database_id = "<d1 database id>"
+
+[[ratelimits]]
+name = "RL_IP"
+namespace_id = "1001"
+simple = { limit = 60, period = 60 }
+
+[[ratelimits]]
+name = "RL_CHAT"
+namespace_id = "1002"
+simple = { limit = 12, period = 60 }
+
+[[ratelimits]]
+name = "RL_TTS"
+namespace_id = "1003"
+simple = { limit = 40, period = 60 }
+
+[[ratelimits]]
+name = "RL_LEAD"
+namespace_id = "1004"
+simple = { limit = 3, period = 60 }
+
+# Deletes transcripts 12 months after the last message (Privacy Policy retention).
+[triggers]
+crons = ["17 4 * * *"]

@@ -175,7 +175,7 @@ body{padding-top:0}
   <p class="lede">Pick your industry and a package. The estimate uses published ad-cost benchmarks for your field, plus the AI agent volume each package covers. Your diagnosis replaces these averages with your own numbers.</p>
 
 
-  <section id="gate" class="panel gate" aria-labelledby="h-gate">
+  <section id="gate" class="panel gate" aria-labelledby="h-gate" data-orbi-target="calculator">
     <h2 id="h-gate">Unlock the calculator</h2>
     <p class="note">Tell us where to send your estimate. A DMM strategist reviews it with you. No obligation.</p>
     <form id="gateForm" novalidate>
@@ -193,7 +193,7 @@ body{padding-top:0}
       <p class="note" id="previewMode" hidden>Preview mode: the form is not connected to the CRM yet, so nothing is sent.</p>
     </form>
   </section>
-  <div id="calcApp" hidden>
+  <div id="calcApp" hidden data-orbi-target="calculator">
   <div class="grid">
     <div>
       <section class="panel" aria-labelledby="h-biz">
@@ -678,5 +678,6 @@ s.parentNode.insertBefore(b, s);})(window.lintrk);
 </script>
 
 <script src="/assets/cookie-consent.js?v=1" defer></script>
+<script src="/assets/orbi/orbi.js?v=1" defer></script>
 </body>
 </html>

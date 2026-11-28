@@ -1,0 +1,106 @@
+# Orbi: homepage agent for dmmkt.tech
+
+Orbi greets visitors, helps them find the services that fit their industry, gives a pre-scope price range, and sends leads to HubSpot. It's also a live demo of what DMM sells: a branded AI agent that can chat and speak.
+
+There are two parts:
+
+| Part | Where | What it does |
+|---|---|---|
+| Widget | `/assets/orbi/orbi.js`, `/assets/orbi/orbi.css` (site root) | Chat panel and animated SVG Orbi, docked bottom-right on every page. Loads after the page finishes loading. |
+| Worker | `orbi-worker/` (this folder) | Cloudflare Worker at `www.dmmkt.tech/api/orbi/*`. Calls Claude, ElevenLabs and HubSpot. All API keys live here, never in the browser. |
+
+If the Worker isn't deployed, the widget stays hidden, so the site is safe to ship before the Worker is live.
+
+## How it works
+
+```
+Browser (orbi.js)                       Worker (/api/orbi/*)                    Services
+  open chat ── Turnstile check ──▶ POST /session  ── verify ──────────────▶ Cloudflare Turnstile
+            ◀── signed session token (2 h)
+  message ───────────────────────▶ POST /chat     ── stream ──────────────▶ Claude API
+            ◀── text streamed as server-sent events, with [tags]
+  voice on: each sentence ───────▶ POST /tts      ── with timestamps ─────▶ ElevenLabs
+            ◀── audio + per-character timing (lip-sync)
+  form + consent ────────────────▶ POST /lead     ── summary, contact, note ▶ Claude, HubSpot
+                                   POST /event    ── analytics ───────────▶ D1 (optional)
+```
+
+### Tags
+
+Claude adds short tags to its replies. The widget acts on them and strips them before the text is shown or spoken:
+
+| Tag | Widget action |
+|---|---|
+| `[wave]` | Orbi waves. |
+| `[vertical:med-spas]` | Remembers the industry. Uses the HubSpot `dmm_vertical` values: `med-spas`, `health-wellness`, `real-estate`, `architects`, `construction`, `franchises`, `cpas`, `law-firms`, `other`. |
+| `[estimate:growth]` | Shows an estimate card (`foundation`, `growth` or `full`) with the range from `src/pricing.js`. |
+| `[point:calculator]` | Orbi points at the element marked `data-orbi-target="calculator"` and highlights it; a button to the calculator also appears. |
+| `[lead-form]` | Shows the contact form with a consent checkbox. Nothing is saved without the box ticked. |
+| `[book]` | Shows the HubSpot booking button. |
+| `[call]` | Shows a "Call us" button. The number is never displayed, and any phone number in a reply is replaced before it's shown or spoken. |
+
+### Avatar states
+
+Idle (slow orbit, wing flutter, blinking), listening (visitor typing), thinking (orbit speeds up), talking (mouth moves), pointing and waving. The mouth has six shapes. With voice on they follow ElevenLabs character timing, falling back to audio loudness; with voice off they follow the text as it streams. With `prefers-reduced-motion`, Orbi stays still. Voice is off until the visitor taps the speaker button.
+
+## Setup
+
+You need Node 18+, a Cloudflare account with `dmmkt.tech` on it, and `npm install` in this folder.
+
+1. **Secrets** (run each, then paste the value):
+   ```
+   npx wrangler secret put ANTHROPIC_API_KEY
+   npx wrangler secret put HUBSPOT_TOKEN        # private app: crm.objects.contacts.read + write
+   npx wrangler secret put SESSION_SECRET       # any long random string
+   npx wrangler secret put TURNSTILE_SECRET     # from Cloudflare Turnstile
+   npx wrangler secret put ELEVENLABS_API_KEY   # phase 2: voice
+   ```
+2. **Turnstile:** in the Cloudflare dashboard, create a Turnstile widget for `www.dmmkt.tech` (Managed mode). Put the site key in `TURNSTILE_SITE_KEY` in `wrangler.toml` and the secret in `TURNSTILE_SECRET`.
+3. **Voice:** pick Orbi's voice in ElevenLabs and set `ELEVENLABS_VOICE_ID` in `wrangler.toml`. Voice turns on automatically once both the key and the voice ID are set.
+4. **Deploy:** `npm run deploy`. The route `www.dmmkt.tech/api/orbi/*` is in `wrangler.toml`.
+5. **Check:** open the site, tap Orbi, and have a conversation. Submit the form with a test email and confirm the contact and note appear in HubSpot.
+
+### Optional
+
+- **Edit the knowledge base without a deploy:** create a KV namespace, uncomment `ORBI_KV` in `wrangler.toml`, and store a full replacement prompt under the key `system_prompt`. The built-in prompt is in `src/knowledge.js`; copy it as a starting point.
+- **Conversation logs and analytics (phase 3):** `npx wrangler d1 create orbi`, paste the ID into the `ORBI_DB` block in `wrangler.toml`, then `npx wrangler d1 execute orbi --remote --file=schema.sql`. A daily job deletes transcripts 12 months after the last message, to match the Privacy Policy.
+- **Estimated tier on the contact record:** create a contact property in HubSpot and set its internal name in `HUBSPOT_TIER_PROPERTY`. The tier is always in the note either way.
+- **Open Orbi automatically on vertical pages:** set `AUTO_OPEN_VERTICAL_PAGES = "true"`. By default Orbi shows a short prompt bubble and waits for a click.
+- **Model:** `CLAUDE_MODEL` (default `claude-opus-5-5`) and `CLAUDE_EFFORT` (default `low`, which keeps replies quick for chat).
+
+## Settings
+
+| Name | Type | Purpose |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | secret | Claude API |
+| `HUBSPOT_TOKEN` | secret | HubSpot private app token |
+| `SESSION_SECRET` | secret | Signs session tokens |
+| `TURNSTILE_SECRET` | secret | Turnstile server check. Without it, sessions are refused unless `ALLOW_NO_TURNSTILE="true"` (local development only). |
+| `ELEVENLABS_API_KEY` | secret | Voice |
+| `ELEVENLABS_VOICE_ID` | var | Orbi's voice |
+| `ELEVENLABS_MODEL` | var | Default `eleven_flash_v2_5` (low latency) |
+| `TURNSTILE_SITE_KEY` | var | Public Turnstile key, sent to the widget |
+| `ALLOWED_ORIGINS` | var | Comma-separated origins allowed to call the API |
+| `BOOKING_URL` | var | Default HubSpot meetings link |
+| `ANTHROPIC_BASE_URL` | var | Optional, for example a Cloudflare AI Gateway URL |
+
+Rate limits (per minute): 60 requests per IP, 12 chat messages, 40 voice clips and 3 lead submissions per session. Change them in `wrangler.toml`.
+
+## Pricing shown by Orbi
+
+`src/pricing.js` holds the tiers. Monthly ranges are from the build spec; setup fees and conversation allowances are from the calculator (`customer-calculator.html`). When prices change, update both files.
+
+## Tests
+
+```
+npm test          # unit and route tests (no network)
+npm run check     # bundles the Worker without deploying
+```
+
+## Build phases
+
+| Phase | Scope | Status |
+|---|---|---|
+| 1 | Text chat Worker, system prompt, HubSpot lead capture, Orbi with idle and talking animation | Built |
+| 2 | ElevenLabs voice with lip-sync, gesture tags, calculator pre-scoping | Built; needs a voice ID |
+| 3 | Vectorize retrieval, D1 analytics, transcripts and scores to HubSpot | D1 logging, transcripts and fit scores built. Vectorize retrieval not started: the knowledge base fits in the cached system prompt today; add retrieval once blog and FAQ content outgrows it. |
