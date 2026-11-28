@@ -56,9 +56,28 @@ You need Node 18+, a Cloudflare account with `dmmkt.tech` on it, and `npm instal
    npx wrangler secret put ELEVENLABS_API_KEY   # phase 2: voice
    ```
 2. **Turnstile:** in the Cloudflare dashboard, create a Turnstile widget for `www.dmmkt.tech` (Managed mode). Put the site key in `TURNSTILE_SITE_KEY` in `wrangler.toml` and the secret in `TURNSTILE_SECRET`.
-3. **Voice:** pick Orbi's voice in ElevenLabs and set `ELEVENLABS_VOICE_ID` in `wrangler.toml`. Voice turns on automatically once both the key and the voice ID are set.
+3. **Voice:** Orbi can speak through VoiceStudio (your fork: github.com/AlexVMarTechDev/VoiceStudioDMM), ElevenLabs, or both. With both, VoiceStudio is tried first and ElevenLabs takes over if your VoiceStudio server is down or slow (8 seconds). Voice turns on once either is configured. See **Voice with VoiceStudio** below.
 4. **Deploy:** `npm run deploy`. The route `www.dmmkt.tech/api/orbi/*` is in `wrangler.toml`.
 5. **Check:** open the site, tap Orbi, and have a conversation. Submit the form with a test email and confirm the contact and note appear in HubSpot.
+
+### Voice with VoiceStudio
+
+VoiceStudio runs on your own hardware and offers an ElevenLabs-compatible API, including the per-character timings Orbi uses for lip-sync. Orbi calls it the same way it calls ElevenLabs.
+
+1. **Run it on a server, not a laptop.** Orbi needs it online around the clock. Use the Docker image from the fork's `docs/production-private-api.md` (pin an exact version tag), ideally on a machine with an NVIDIA GPU so replies aren't slow. Set `OMNIVOICE_API_KEY` to a long random key.
+2. **Make it reachable over HTTPS without opening a port**, for example with a Cloudflare Tunnel to `https://voice.dmmkt.tech`. Keep the API key on: without it anyone could use your server.
+3. **Create Orbi's voice** in the VoiceStudio app (voice design or cloning), then find its id with `GET https://voice.dmmkt.tech/elevenlabs/v1/voices`. VoiceStudio can't use ElevenLabs voice ids; it uses its own profile ids.
+4. **Configure Orbi:**
+   ```
+   # wrangler.toml [vars]
+   VOICESTUDIO_URL = "https://voice.dmmkt.tech/elevenlabs"
+   VOICESTUDIO_VOICE_ID = "<profile id>"
+   # secret
+   npx wrangler secret put VOICESTUDIO_API_KEY      # the server's OMNIVOICE_API_KEY
+   ```
+5. **Backup:** also set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` (the boy voice) so Orbi keeps talking if the server goes offline.
+
+VoiceStudio is licensed under AGPL-3.0 and adds an AI watermark to its audio. Calling it unmodified over its API is straightforward; if you change its code and serve it to others, the license requires you to share those changes.
 
 ### Optional
 
@@ -76,8 +95,12 @@ You need Node 18+, a Cloudflare account with `dmmkt.tech` on it, and `npm instal
 | `HUBSPOT_TOKEN` | secret | HubSpot private app token |
 | `SESSION_SECRET` | secret | Signs session tokens |
 | `TURNSTILE_SECRET` | secret | Turnstile server check. Without it, sessions are refused unless `ALLOW_NO_TURNSTILE="true"` (local development only). |
-| `ELEVENLABS_API_KEY` | secret | Voice |
-| `ELEVENLABS_VOICE_ID` | var | Orbi's voice |
+| `VOICESTUDIO_URL` | var | Your VoiceStudio server's ElevenLabs-compatible API, ending in `/elevenlabs` |
+| `VOICESTUDIO_VOICE_ID` | var | Orbi's voice profile id in VoiceStudio |
+| `VOICESTUDIO_API_KEY` | secret | The server's `OMNIVOICE_API_KEY` |
+| `VOICESTUDIO_TIMEOUT_MS` | var | How long to wait before using the backup (default 8000) |
+| `ELEVENLABS_API_KEY` | secret | ElevenLabs voice (main voice, or backup to VoiceStudio) |
+| `ELEVENLABS_VOICE_ID` | var | The ElevenLabs voice id (the boy voice) |
 | `ELEVENLABS_MODEL` | var | Default `eleven_flash_v2_5` (low latency) |
 | `TURNSTILE_SITE_KEY` | var | Public Turnstile key, sent to the widget |
 | `ALLOWED_ORIGINS` | var | Comma-separated origins allowed to call the API |
@@ -102,5 +125,5 @@ npm run check     # bundles the Worker without deploying
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Text chat Worker, system prompt, HubSpot lead capture, Orbi with idle and talking animation | Built |
-| 2 | ElevenLabs voice with lip-sync, gesture tags, calculator pre-scoping | Built; needs a voice ID |
+| 2 | Voice with lip-sync (VoiceStudio, with ElevenLabs as backup), gesture tags, calculator pre-scoping | Built; needs the voice server or ElevenLabs key and voice id |
 | 3 | Vectorize retrieval, D1 analytics, transcripts and scores to HubSpot | D1 logging, transcripts and fit scores built. Vectorize retrieval not started: the knowledge base fits in the cached system prompt today; add retrieval once blog and FAQ content outgrows it. |

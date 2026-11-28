@@ -11,15 +11,19 @@ routes = [
 [vars]
 CLAUDE_MODEL = "claude-opus-5-5"
 CLAUDE_EFFORT = "low"
+# Orbi's voice. VoiceStudio (self-hosted) is tried first; ElevenLabs is the backup.
+# VOICESTUDIO_URL = "https://voice.dmmkt.tech/elevenlabs"   # your VoiceStudio server's ElevenLabs-compatible API
+# VOICESTUDIO_VOICE_ID = ""         # Orbi's voice profile id in VoiceStudio (GET /elevenlabs/v1/voices)
 ELEVENLABS_MODEL = "eleven_flash_v2_5"
-# ELEVENLABS_VOICE_ID = ""          # open question: pick Orbi's voice, then set it here
+# ELEVENLABS_VOICE_ID = ""          # the boy voice from your ElevenLabs Voice Library
 TURNSTILE_SITE_KEY = ""             # public site key from the Turnstile dashboard
 ALLOWED_ORIGINS = "https://www.dmmkt.tech"
 AUTO_OPEN_VERTICAL_PAGES = "false"  # open question: "true" opens Orbi on vertical pages
 # HUBSPOT_TIER_PROPERTY = ""        # optional custom contact property for the estimated tier
 
 # Secrets (set with `npx wrangler secret put NAME`, never in this file):
-#   ANTHROPIC_API_KEY, ELEVENLABS_API_KEY, HUBSPOT_TOKEN, TURNSTILE_SECRET, SESSION_SECRET
+#   ANTHROPIC_API_KEY, HUBSPOT_TOKEN, TURNSTILE_SECRET, SESSION_SECRET,
+#   VOICESTUDIO_API_KEY (the server's OMNIVOICE_API_KEY), ELEVENLABS_API_KEY
 
 # Optional: override the system prompt without a deploy (key "system_prompt").
 # [[kv_namespaces]]

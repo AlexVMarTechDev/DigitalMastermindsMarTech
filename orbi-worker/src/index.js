@@ -1,7 +1,7 @@
 // Orbi homepage agent: Cloudflare Worker routed at www.dmmkt.tech/api/orbi/*
 
 import { streamChat } from './chat.js';
-import { synthesize } from './tts.js';
+import { synthesize, voiceProviders } from './tts.js';
 import { submitLead } from './lead.js';
 import { NICHE, TIERS, VERTICALS, normalizeTier, normalizeVertical } from './pricing.js';
 import { allow, clientIp, issueSession, verifySession, verifyTurnstile } from './security.js';
@@ -64,7 +64,7 @@ async function route(request, env, ctx) {
   if (request.method === 'GET' && path === '/api/orbi/config') {
     return json({
       turnstileSiteKey: env.TURNSTILE_SITE_KEY || null,
-      voice: !!(env.ELEVENLABS_API_KEY && env.ELEVENLABS_VOICE_ID),
+      voice: voiceProviders(env).length > 0,
       autoOpenVerticalPages: env.AUTO_OPEN_VERTICAL_PAGES === 'true',
       bookingUrl: env.BOOKING_URL || BOOKING_URL,
       tiers: TIERS,

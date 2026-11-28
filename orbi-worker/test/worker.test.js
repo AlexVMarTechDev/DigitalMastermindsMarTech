@@ -5,7 +5,7 @@ import worker from '../src/index.js';
 import { buildRequest, contextNote, streamChat } from '../src/chat.js';
 import { cleanLead, cleanMessages, stripPhones } from '../src/validate.js';
 import { issueSession, verifySession } from '../src/security.js';
-import { cleanSpeechText, synthesize } from '../src/tts.js';
+import { cleanSpeechText, synthesize, voiceProviders } from '../src/tts.js';
 import { HubSpot } from '../src/hubspot.js';
 import { noteHtml, submitLead } from '../src/lead.js';
 import { DEFAULT_SYSTEM_PROMPT } from '../src/knowledge.js';
@@ -162,6 +162,22 @@ test('TTS strips tags and phone numbers, and keeps the key server-side', async (
   assert.equal(JSON.parse(seen.init.body).text, 'Hi');
   assert.ok(!JSON.stringify(out).includes('"k"'));
   await assert.rejects(synthesize({}, 'hi', { fetchImpl, cache: null }), /not configured/);
+});
+
+test('VoiceStudio is tried first and ElevenLabs takes over if it fails', async () => {
+  const env = { VOICESTUDIO_URL: 'https://voice.dmmkt.tech/elevenlabs/', VOICESTUDIO_API_KEY: 'vs', VOICESTUDIO_VOICE_ID: 'orbi-boy', ELEVENLABS_API_KEY: 'el', ELEVENLABS_VOICE_ID: 'abc' };
+  assert.deepEqual(voiceProviders(env).map((p) => p.name), ['voicestudio', 'elevenlabs']);
+  const urls = [];
+  const ok = (body) => new Response(JSON.stringify(body));
+  const fetchUp = async (url, init) => { urls.push([url, init.headers['xi-api-key']]); return ok({ audio_base64: 'VS', alignment: { characters: ['a'], character_start_times_seconds: [0], character_end_times_seconds: [0.1] } }); };
+  const a = await synthesize(env, 'Hello', { fetchImpl: fetchUp, cache: null });
+  assert.equal(a.provider, 'voicestudio');
+  assert.equal(urls[0][0], 'https://voice.dmmkt.tech/elevenlabs/v1/text-to-speech/orbi-boy/with-timestamps?output_format=mp3_44100_64');
+  assert.equal(urls[0][1], 'vs');
+  const fetchDown = async (url) => (url.includes('voice.dmmkt.tech') ? new Response('down', { status: 503 }) : ok({ audio_base64: 'EL', alignment: {} }));
+  const b = await synthesize(env, 'Hello', { fetchImpl: fetchDown, cache: null });
+  assert.equal(b.provider, 'elevenlabs');
+  assert.equal(b.audio, 'EL');
 });
 
 test('HubSpot upsert retries without custom properties when they are rejected', async () => {
