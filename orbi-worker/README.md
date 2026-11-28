@@ -85,7 +85,7 @@ VoiceStudio is licensed under AGPL-3.0 and adds an AI watermark to its audio. Ca
 - **Conversation logs and analytics (phase 3):** `npx wrangler d1 create orbi`, paste the ID into the `ORBI_DB` block in `wrangler.toml`, then `npx wrangler d1 execute orbi --remote --file=schema.sql`. A daily job deletes transcripts 12 months after the last message, to match the Privacy Policy.
 - **Estimated tier on the contact record:** create a contact property in HubSpot and set its internal name in `HUBSPOT_TIER_PROPERTY`. The tier is always in the note either way.
 - **Open Orbi automatically on vertical pages:** set `AUTO_OPEN_VERTICAL_PAGES = "true"`. By default Orbi shows a short prompt bubble and waits for a click.
-- **Model:** `CLAUDE_MODEL` (default `claude-opus-5-5`) and `CLAUDE_EFFORT` (default `low`, which keeps replies quick for chat).
+- **Model:** `CLAUDE_MODEL` (default `claude-sonnet-5-5`, chosen for cost; `claude-opus-5-5` is the stronger, pricier option) and `CLAUDE_EFFORT` (default `low`, which keeps replies quick for chat).
 
 ## Settings
 

@@ -9,7 +9,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { loadSystemPrompt } from './knowledge.js';
 import { VERTICALS, normalizeTier, normalizeVertical, verticalForPath } from './pricing.js';
 
-export const DEFAULT_MODEL = 'claude-opus-5-5';
+export const DEFAULT_MODEL = 'claude-sonnet-5-5';
 
 const FALLBACK_TEXT =
   "I can't help with that one, but I'm glad to talk about growing your business. What kind of business do you run?";

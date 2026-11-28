@@ -113,7 +113,7 @@ test('session tokens verify, and reject tampering and expiry', async () => {
 
 test('chat request caches the system prompt and appends page context last', () => {
   const req = buildRequest({}, 'SYSTEM', [{ role: 'user', content: 'hi' }], { page: '/med-spas', voice: true });
-  assert.equal(req.model, 'claude-opus-5-5');
+  assert.equal(req.model, 'claude-sonnet-5-5');
   assert.deepEqual(req.system[0].cache_control, { type: 'ephemeral' });
   assert.equal(req.messages.at(-1).role, 'system');
   assert.match(req.messages.at(-1).content, /MedSpas vertical page/);

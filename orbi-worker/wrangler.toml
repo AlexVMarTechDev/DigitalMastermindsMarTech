@@ -9,7 +9,7 @@ routes = [
 ]
 
 [vars]
-CLAUDE_MODEL = "claude-opus-5-5"
+CLAUDE_MODEL = "claude-sonnet-5-5"
 CLAUDE_EFFORT = "low"
 # Orbi's voice. VoiceStudio (self-hosted) is tried first; ElevenLabs is the backup.
 # VOICESTUDIO_URL = "https://voice.dmmkt.tech/elevenlabs"   # your VoiceStudio server's ElevenLabs-compatible API
