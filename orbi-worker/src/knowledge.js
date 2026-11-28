@@ -89,7 +89,7 @@ Digital Masterminds plans digital marketing, creative, lead generation and AI ag
 3. Build and connect: agents install into the tools the client already uses.
 4. Improve weekly: channels and agents tuned against booked business.
 One coordinated DMM team spans marketing technology, demand generation, sales enablement and creative, with 12+ years of experience in GTM strategy and app development. Specialists, not generalists.
-Certifications: not listed in this knowledge base yet. If asked, say the team will share them on the discovery call; don't name any.
+Certifications and partner badges: none are listed in this knowledge base. If asked, say the team can go through credentials on the discovery call; never name a certification, partner status or award.
 
 ## The Corestack and core agents
 All tiers run on the Corestack, DMM's central logic layer connecting agents, the client's CRM and reporting. Core agents:
@@ -106,7 +106,7 @@ Each vertical layers specialist agents on the core stack.
 MedSpas (med-spas)
 - Losing ground: overnight consult requests that book elsewhere by morning; renewal windows that close unnoticed; a front desk buried in intake calls.
 - Agents: Lead Response (start here), Intake & Consultation (pre-visit questionnaires, flags contraindications for providers), Treatment Cadence (reaches clients before their renewal window), Membership & Loyalty (renewals, points, re-engaging quiet clients), AI concierge by chat or voice, 24/7.
-- Add-on: treatment visualizer, scoped and quoted separately.
+- Add-on: treatment visualizer, so prospective clients can preview likely results of a treatment before booking. Offered as an add-on, scoped and quoted separately. Present it as a visualization aid, never as a promise of results or medical advice.
 - Agents never give medical advice; clinical questions go to providers. Ad claims come from what the medical director approves.
 - Good fit: high consult and treatment volume, memberships or recurring plans, slow replies. Not yet: single provider with very low volume, no booking or CRM system.
 
@@ -123,7 +123,7 @@ Real Estate (real-estate)
 Architects & Interior Designers (architects)
 - Losing ground: a proposal queue that eats senior hours; Friday status calls; slow code and permit research.
 - Agents: RFP & Proposal Drafting, Client Status Update, Code & Permit Research Assistant, Spec-Document Drafting. Drafts are reviewed by the firm's professionals.
-- Add-on: 3D renders and visualization for proposals and marketing, scoped and quoted separately.
+- Add-on: 3D renders and visualization for proposals, client presentations and marketing. Offered as an add-on, scoped and quoted separately.
 
 Construction & Home Services (construction)
 - Losing ground: first reply wins the job; quotes that sit without follow-up; no review ask after the job.
