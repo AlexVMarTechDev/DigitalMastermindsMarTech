@@ -752,8 +752,12 @@
   }
   function idle() {
     dbg('page loaded; starting');
-    if (window.requestIdleCallback) window.requestIdleCallback(boot, { timeout: 2500 });
-    else setTimeout(boot, 300);
+    // Start when the browser is idle, but never wait on that alone: some Safari versions
+    // never fire the idle callback, so a short timer starts Orbi regardless.
+    if (window.requestIdleCallback) {
+      try { window.requestIdleCallback(function () { dbg('idle callback fired'); boot(); }, { timeout: 2500 }); } catch (e) {}
+    }
+    setTimeout(function () { if (!booted) { dbg('starting on timer'); boot(); } }, 1500);
   }
   if (document.readyState === 'complete') idle();
   else {
