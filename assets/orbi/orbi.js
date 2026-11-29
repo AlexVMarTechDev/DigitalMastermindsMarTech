@@ -220,7 +220,15 @@
       analyser = actx.createAnalyser(); analyser.fftSize = 512; ampBuf = new Uint8Array(analyser.fftSize);
       analyser.connect(actx.destination);
     }
+    // iPhone: play through the media channel, so the ring/silent switch doesn't mute Orbi.
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     if (actx.state === 'suspended') actx.resume();
+    // iPhone also needs a sound started during the tap itself to unlock later playback.
+    try {
+      var silent = actx.createBuffer(1, 1, 22050), src0 = actx.createBufferSource();
+      src0.buffer = silent; src0.connect(actx.destination); src0.start(0);
+    } catch (e) {}
+    dbg('audio ready (' + actx.state + ')');
     return true;
   }
   function lipViseme() {
@@ -240,7 +248,7 @@
   function speak(text) {
     if (!S.voice || !text || !/[a-z0-9]/i.test(text)) return;
     var gen = voiceGen;
-    var p = api('/tts', { text: text }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; return j; }); });
+    var p = api('/tts', { text: text }).then(function (r) { dbg('voice status ' + r.status); return r.json().then(function (j) { if (!r.ok) throw j; return j; }); });
     speechQ.push({ p: p, gen: gen });
     if (!playing) playQueue();
   }
@@ -261,9 +269,11 @@
           setState('talking');
           src.onended = function () { curSrc = null; lip = null; resolve(); };
           src.start(lip.t0);
-        }, function () { resolve(); });
+          dbg('playing ' + audio.duration.toFixed(1) + 's of speech (' + (data.provider || 'voice') + ', audio ' + actx.state + ')');
+        }, function (e) { dbg('voice decode failed: ' + (e && e.message)); resolve(); });
       }).then(playQueue);
     }).catch(function (err) {
+      dbg('voice error: ' + ((err && (err.error || err.message)) || err));
       if (err && /unavailable|configured/i.test(err.error || '')) { setVoice(false); note('Voice is unavailable right now, so I\'ll stick to text.'); }
       playQueue();
     });
