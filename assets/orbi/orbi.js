@@ -10,7 +10,7 @@
   window.__orbi = true;
 
   var API = (window.ORBI_API || '/api/orbi').replace(/\/$/, '');
-  var CSS_URL = '/assets/orbi/orbi.css?v=1';
+  var CSS_URL = '/assets/orbi/orbi.css?v=2';
   var CALC_URL = '/customer-calculator';
   var STORE = 'orbi_state_v1';
   var SESSION_KEY = 'orbi_session_v1';
@@ -584,7 +584,17 @@
 
     root = el('div', { id: 'orbi-root' });
     root.hidden = true;
-    css.onload = function () { root.hidden = false; };
+    var shown = false;
+    function show(how) { if (shown) return; shown = true; root.hidden = false; dbg('Orbi visible (' + how + ')'); }
+    css.onload = function () { show('styles loaded'); };
+    css.onerror = function () { dbg('styles failed to load: ' + CSS_URL); };
+    // Some browsers skip onload for a cached stylesheet; show Orbi once the styles apply.
+    var tries = 0, poll = setInterval(function () {
+      tries++;
+      var ready = getComputedStyle(root).position === 'fixed';
+      if (ready) { clearInterval(poll); show('styles applied'); }
+      else if (tries > 40) { clearInterval(poll); dbg('styles never applied'); }
+    }, 250);
     var launch = el('button', { type: 'button', class: 'orbi-launch', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, '<span class="orbi-launch-label">Chat with Orbi, the Digital Masterminds AI guide</span>');
     mountAvatar(launch);
     root.appendChild(launch);
@@ -707,13 +717,47 @@
   }
 
   /* ---------------- boot ---------------- */
-  function boot() {
-    fetch(API + '/config', { credentials: 'same-origin' })
-      .then(function (r) { if (!r.ok) throw new Error('config'); return r.json(); })
-      .then(function (c) { cfg = c; build(); })
-      .catch(function () { /* Worker not reachable: stay hidden rather than show a broken widget */ });
+  // Diagnostics: add ?orbi-debug to the address to see each startup step on screen.
+  var DEBUG = /[?&]orbi-debug/.test(location.search), dbgBox = null;
+  function dbg(msg) {
+    if (!DEBUG) return;
+    try {
+      if (!dbgBox) {
+        dbgBox = document.createElement('div');
+        dbgBox.setAttribute('style', 'position:fixed;left:8px;top:8px;right:8px;z-index:2147483647;max-height:45vh;overflow:auto;background:#111;color:#9f9;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;opacity:.94');
+        document.body.appendChild(dbgBox);
+      }
+      dbgBox.textContent += (dbgBox.textContent ? '\n' : '') + new Date().toISOString().slice(11, 19) + ' ' + msg;
+    } catch (e) {}
   }
-  function idle() { (window.requestIdleCallback || function (f) { setTimeout(f, 300); })(boot, { timeout: 2500 }); }
+  if (DEBUG) {
+    window.addEventListener('error', function (e) { dbg('ERROR: ' + (e.message || e) + (e.lineno ? ' (line ' + e.lineno + ')' : '')); });
+    window.addEventListener('unhandledrejection', function (e) { dbg('PROMISE ERROR: ' + (e.reason && (e.reason.message || e.reason))); });
+    dbg('orbi.js running · ' + navigator.userAgent);
+  }
+
+  var booted = false;
+  function boot() {
+    if (booted) return;
+    booted = true;
+    dbg('fetching ' + API + '/config');
+    fetch(API + '/config', { credentials: 'same-origin' })
+      .then(function (r) { dbg('config status ' + r.status); if (!r.ok) throw new Error('config ' + r.status); return r.json(); })
+      .then(function (c) {
+        cfg = c;
+        try { build(); dbg('widget built; waiting for styles'); }
+        catch (e) { dbg('BUILD ERROR: ' + (e && e.message) + (e && e.stack ? '\n' + e.stack.split('\n').slice(0, 3).join('\n') : '')); }
+      })
+      .catch(function (e) { dbg('stopped: ' + (e && e.message)); /* Worker not reachable: stay hidden */ });
+  }
+  function idle() {
+    dbg('page loaded; starting');
+    if (window.requestIdleCallback) window.requestIdleCallback(boot, { timeout: 2500 });
+    else setTimeout(boot, 300);
+  }
   if (document.readyState === 'complete') idle();
-  else window.addEventListener('load', idle);
+  else {
+    window.addEventListener('load', idle);
+    setTimeout(function () { if (!booted) { dbg('load event slow; starting anyway'); boot(); } }, 8000);
+  }
 })();
