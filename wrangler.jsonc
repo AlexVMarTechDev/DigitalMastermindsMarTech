@@ -1,0 +1,9 @@
+// The website itself: a static site served by the Cloudflare Worker "digitalmastermindsmartech".
+// This matches what Cloudflare's automatic detection already deploys for main, and also
+// lets preview builds of other branches work. Orbi's Worker has its own config in orbi-worker/.
+{
+  "name": "digitalmastermindsmartech",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "assets": { "directory": "." }
+}
