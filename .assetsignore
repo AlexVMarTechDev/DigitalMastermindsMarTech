@@ -1,9 +1,0 @@
-# Files in the repository that are not part of the public website.
-orbi-worker
-wrangler.jsonc
-.assetsignore
-.gitignore
-.github
-.git
-.wrangler
-node_modules
