@@ -3,7 +3,7 @@
   --o-bg:#120F1C;--o-raised:#1C1829;--o-border:#2E2742;--o-text:#EDE6FA;--o-soft:#A9A1BE;
   --o-violet:#6D28D9;--o-amethyst:#8B5CF6;--o-lavender:#C9B6F5;--o-user:#6D28D9;
   --o-gap:20px;--o-lift:0px;
-  position:fixed;right:var(--o-gap);bottom:calc(var(--o-gap) + var(--o-lift));z-index:2147482000;
+  position:fixed;right:calc(var(--o-gap) + env(safe-area-inset-right, 0px));bottom:calc(var(--o-gap) + var(--o-lift) + env(safe-area-inset-bottom, 0px));z-index:2147482000;
   font:400 15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--o-text);
   transition:bottom .25s ease;
 }
