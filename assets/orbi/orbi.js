@@ -307,7 +307,7 @@
     if (sessionP) return sessionP;
     sessionP = turnstileToken().then(function (ts) {
       return fetch(API + '/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ turnstileToken: ts, page: location.pathname }) });
-    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'session'); setSession(j.token, j.expiresIn); return j.token; }); })
+    }).then(function (r) { dbg('session status ' + r.status); return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'session'); setSession(j.token, j.expiresIn); return j.token; }); })
       .finally(function () { sessionP = null; });
     return sessionP;
   }
@@ -322,10 +322,11 @@
     return tsLoad.then(function () {
       return new Promise(function (res, rej) {
         tsBox.hidden = false;
+        dbg('Turnstile check started');
         var id = window.turnstile.render(tsBox, {
           sitekey: cfg.turnstileSiteKey, action: 'orbi', appearance: 'interaction-only', size: 'flexible',
           callback: function (tok) { res(tok); setTimeout(function () { try { window.turnstile.remove(id); } catch (e) {} tsBox.hidden = true; }, 0); },
-          'error-callback': function () { rej(new Error('turnstile')); }
+          'error-callback': function (code) { dbg('Turnstile error ' + code); rej(new Error('The security check failed (' + code + '). Please refresh and try again.')); }
         });
       });
     });
@@ -373,6 +374,7 @@
 
     var hist = history();
     api('/chat', { messages: hist, context: context() }).then(function (r) {
+      dbg('chat status ' + r.status);
       if (!r.ok || !r.body) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.error || 'chat'); });
       var reader = r.body.getReader(), dec = new TextDecoder(), buf = '';
       function pump() {
@@ -384,7 +386,7 @@
             var line = p.replace(/^data: /, ''); if (!line) return;
             var ev; try { ev = JSON.parse(line); } catch (e) { return; }
             if (ev.type === 'text') { b.raw += ev.text; update(b, node, false); }
-            else if (ev.type === 'error') { b.error = ev.message; }
+            else if (ev.type === 'error') { b.error = ev.message; dbg('server error code: ' + (ev.code || 'none')); }
           });
           return pump();
         });
@@ -393,8 +395,11 @@
     }).catch(function (e) {
       b.error = e && e.message && e.message !== 'chat' && e.message !== 'Failed to fetch' ? e.message : 'Sorry, I can\'t reach my brain right now. Please try again, or email info@dmmkt.tech.';
     }).then(function () {
-      if (b.error && !b.raw) { b.content = b.error; b.err = true; }
+      // An error with no reply text: show the error itself (update() would otherwise blank it).
+      if (b.error && !(b.raw || '').trim()) b.raw = b.error;
       update(b, node, true);
+      if (b.error && b.content === b.error.trim()) { b.err = true; node.querySelector('.orbi-msg').classList.add('err'); }
+      if (b.error) dbg('chat error: ' + b.error);
       delete b.raw; delete b.applied; delete b.spoken;
       busy = false; sendBtn.disabled = false; log.removeAttribute('aria-busy');
       if (!playing && avState !== 'pointing') setState('idle');
