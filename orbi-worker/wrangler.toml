@@ -3,9 +3,10 @@ main = "src/index.js"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 
-# Serve the API on the same domain as the Pages site, so the widget needs no CORS.
+# Serve the API on the same domain as the site (with and without www), so the widget needs no CORS.
 routes = [
-  { pattern = "www.dmmkt.tech/api/orbi/*", zone_name = "dmmkt.tech" }
+  { pattern = "www.dmmkt.tech/api/orbi/*", zone_name = "dmmkt.tech" },
+  { pattern = "dmmkt.tech/api/orbi/*", zone_name = "dmmkt.tech" }
 ]
 
 [vars]
@@ -17,7 +18,7 @@ CLAUDE_EFFORT = "low"
 ELEVENLABS_MODEL = "eleven_flash_v2_5"
 ELEVENLABS_VOICE_ID = "wzYvuBHMSXCbxECJrlIW"   # Orbi's voice (ElevenLabs Voice Library)
 TURNSTILE_SITE_KEY = "0x4AAAAAAGX0E3Js1YAkh3oG"             # public site key from the Turnstile dashboard
-ALLOWED_ORIGINS = "https://www.dmmkt.tech"
+ALLOWED_ORIGINS = "https://www.dmmkt.tech,https://dmmkt.tech"
 AUTO_OPEN_VERTICAL_PAGES = "false"  # open question: "true" opens Orbi on vertical pages
 # HUBSPOT_TIER_PROPERTY = ""        # optional custom contact property for the estimated tier
 
