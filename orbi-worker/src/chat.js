@@ -78,6 +78,7 @@ export function streamChat({ env, messages, ctx, onFinish, client }) {
         console.error('orbi chat error', status, err && err.message);
         send({
           type: 'error',
+          code: 'claude_' + (status || (err && err.name) || 'error'),
           message: status === 429 || status === 529
             ? "I'm getting a lot of questions right now. Please try again in a moment, or email info@dmmkt.tech."
             : 'Sorry, I lost my train of thought. Please try again, or email info@dmmkt.tech.',
