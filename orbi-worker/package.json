@@ -1,7 +1,7 @@
 {
   "name": "orbi-worker",
   "version": "1.0.0",
-  "description": "Orbi homepage agent for dmmkt.tech (Cloudflare Worker)",
+  "description": "Hermi homepage agent for dmmkt.tech (Cloudflare Worker)",
   "main": "src/index.js",
   "scripts": {
     "test": "node --test test/*.test.js",

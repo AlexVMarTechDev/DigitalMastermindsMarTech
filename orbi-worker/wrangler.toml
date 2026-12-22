@@ -12,14 +12,14 @@ routes = [
 [vars]
 CLAUDE_MODEL = "claude-sonnet-5-5"
 CLAUDE_EFFORT = "low"
-# Orbi's voice. VoiceStudio (self-hosted) is tried first; ElevenLabs is the backup.
+# Hermi's voice. VoiceStudio (self-hosted) is tried first; ElevenLabs is the backup.
 # VOICESTUDIO_URL = "https://voice.dmmkt.tech/elevenlabs"   # your VoiceStudio server's ElevenLabs-compatible API
-# VOICESTUDIO_VOICE_ID = ""         # Orbi's voice profile id in VoiceStudio (GET /elevenlabs/v1/voices)
+# VOICESTUDIO_VOICE_ID = ""         # Hermi's voice profile id in VoiceStudio (GET /elevenlabs/v1/voices)
 ELEVENLABS_MODEL = "eleven_flash_v2_5"
-ELEVENLABS_VOICE_ID = "wzYvuBHMSXCbxECJrlIW"   # Orbi's voice (ElevenLabs Voice Library)
+ELEVENLABS_VOICE_ID = "wzYvuBHMSXCbxECJrlIW"   # Hermi's voice (ElevenLabs Voice Library)
 TURNSTILE_SITE_KEY = "0x4AAAAAAGX0E3Js1YAkh3oG"             # public site key from the Turnstile dashboard
 ALLOWED_ORIGINS = "https://www.dmmkt.tech,https://dmmkt.tech"
-AUTO_OPEN_VERTICAL_PAGES = "false"  # open question: "true" opens Orbi on vertical pages
+AUTO_OPEN_VERTICAL_PAGES = "false"  # open question: "true" opens Hermi on vertical pages
 # HUBSPOT_TIER_PROPERTY = ""        # optional custom contact property for the estimated tier
 
 # Secrets (set with `npx wrangler secret put NAME`, never in this file):

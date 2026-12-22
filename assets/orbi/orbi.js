@@ -1,6 +1,6 @@
-/* Orbi: the Digital Masterminds site assistant (chat + optional voice).
+/* Hermi: the Digital Masterminds site assistant (chat + optional voice).
    - Loads after the page has finished loading, then waits for the browser to be idle.
-   - Talks to the Orbi Worker at /api/orbi (override with window.ORBI_API).
+   - Talks to the Hermi Worker at /api/orbi (override with window.ORBI_API).
    - Text-only by default. Voice starts only when the visitor taps the speaker button.
    - Respects prefers-reduced-motion. No cookies; the conversation lives in sessionStorage
      for this tab so it follows the visitor across pages. */
@@ -220,7 +220,7 @@
       analyser = actx.createAnalyser(); analyser.fftSize = 512; ampBuf = new Uint8Array(analyser.fftSize);
       analyser.connect(actx.destination);
     }
-    // iPhone: play through the media channel, so the ring/silent switch doesn't mute Orbi.
+    // iPhone: play through the media channel, so the ring/silent switch doesn't mute Hermi.
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     if (actx.state === 'suspended') actx.resume();
     // iPhone also needs a sound started during the tap itself to unlock later playback.
@@ -288,7 +288,7 @@
     if (!S.voice) stopVoice();
     if (voiceBtn) {
       voiceBtn.setAttribute('aria-pressed', String(S.voice));
-      voiceBtn.setAttribute('aria-label', S.voice ? 'Turn Orbi\'s voice off' : 'Turn Orbi\'s voice on');
+      voiceBtn.setAttribute('aria-label', S.voice ? 'Turn Hermi\'s voice off' : 'Turn Hermi\'s voice on');
       voiceBtn.innerHTML = S.voice ? ICON.on : ICON.off;
     }
   }
@@ -358,8 +358,8 @@
   function greet() {
     var vName = pageVertical && pageVertical !== 'other' && (GREET_NAME[pageVertical] || cfg.verticals[pageVertical]);
     var text = vName
-      ? 'Hi, I\'m Orbi, the Digital Masterminds AI guide. Looks like you\'re exploring our ' + vName + ' agents. Is that your world, or do you run a different kind of business?'
-      : 'Hi, I\'m Orbi, the Digital Masterminds AI guide. I can show you which services and agents fit your business, give you a ballpark, and set up a call. What kind of business do you run?';
+      ? 'Hi, I\'m Hermi, the Digital Masterminds AI guide. Looks like you\'re exploring our ' + vName + ' agents. Is that your world, or do you run a different kind of business?'
+      : 'Hi, I\'m Hermi, the Digital Masterminds AI guide. I can show you which services and agents fit your business, give you a ballpark, and set up a call. What kind of business do you run?';
     var m = { role: 'assistant', content: text, cards: [{ type: 'chips' }] };
     S.messages.push(m); save();
     renderMsg(m);
@@ -427,7 +427,7 @@
     if (msg.content && avState === 'thinking') setState('talking');
     var bubble = node.querySelector('.orbi-msg');
     bubble.classList.toggle('err', !!msg.err);
-    bubble.innerHTML = msg.content ? md(msg.content) : (final ? md('…') : '<span class="orbi-typing" aria-label="Orbi is typing"><i></i><i></i><i></i></span>');
+    bubble.innerHTML = msg.content ? md(msg.content) : (final ? md('…') : '<span class="orbi-typing" aria-label="Hermi is typing"><i></i><i></i><i></i></span>');
     feedSpeech(msg, final);
     scrollDown();
   }
@@ -492,7 +492,7 @@
     wrap.style.display = 'contents';
     var b = el('div', { class: 'orbi-msg ' + (m.role === 'user' ? 'user' : 'bot') + (m.err ? ' err' : '') });
     if (m.role === 'user') b.textContent = m.content;
-    else b.innerHTML = m.content ? md(m.content) : '<span class="orbi-typing" aria-label="Orbi is typing"><i></i><i></i><i></i></span>';
+    else b.innerHTML = m.content ? md(m.content) : '<span class="orbi-typing" aria-label="Hermi is typing"><i></i><i></i><i></i></span>';
     wrap.appendChild(b);
     (m.cards || []).forEach(function (c) { wrap.appendChild(renderCard(c, m)); });
     log.appendChild(wrap);
@@ -600,23 +600,23 @@
     root = el('div', { id: 'orbi-root' });
     root.hidden = true;
     var shown = false;
-    function show(how) { if (shown) return; shown = true; root.hidden = false; dbg('Orbi visible (' + how + ')'); }
+    function show(how) { if (shown) return; shown = true; root.hidden = false; dbg('Hermi visible (' + how + ')'); }
     css.onload = function () { show('styles loaded'); };
     css.onerror = function () { dbg('styles failed to load: ' + CSS_URL); };
-    // Some browsers skip onload for a cached stylesheet; show Orbi once the styles apply.
+    // Some browsers skip onload for a cached stylesheet; show Hermi once the styles apply.
     var tries = 0, poll = setInterval(function () {
       tries++;
       var ready = getComputedStyle(root).position === 'fixed';
       if (ready) { clearInterval(poll); show('styles applied'); }
       else if (tries > 40) { clearInterval(poll); dbg('styles never applied'); }
     }, 250);
-    var launch = el('button', { type: 'button', class: 'orbi-launch', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, '<span class="orbi-launch-label">Chat with Orbi, the Digital Masterminds AI guide</span>');
+    var launch = el('button', { type: 'button', class: 'orbi-launch', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, '<span class="orbi-launch-label">Chat with Hermi, the Digital Masterminds AI guide</span>');
     mountAvatar(launch);
     root.appendChild(launch);
 
-    panel = el('div', { class: 'orbi-panel', role: 'dialog', 'aria-label': 'Chat with Orbi', hidden: '' });
+    panel = el('div', { class: 'orbi-panel', role: 'dialog', 'aria-label': 'Chat with Hermi', hidden: '' });
     panel.innerHTML =
-      '<div class="orbi-head"><div class="orbi-head-av"></div><div class="orbi-title"><p class="orbi-name">Orbi</p><p class="orbi-status">Digital Masterminds AI guide</p></div>' +
+      '<div class="orbi-head"><div class="orbi-head-av"></div><div class="orbi-title"><p class="orbi-name">Hermi</p><p class="orbi-status">Digital Masterminds AI guide</p></div>' +
       '<div class="orbi-tools">' +
       (cfg.voice ? '<button type="button" class="orbi-icon orbi-voice" aria-pressed="false"></button>' : '') +
       '<button type="button" class="orbi-icon orbi-expand" aria-label="Expand chat">' + ICON.expand + '</button>' +
@@ -624,9 +624,9 @@
       '<div class="orbi-stage"></div>' +
       '<div class="orbi-log" role="log" aria-live="polite" aria-relevant="additions"></div>' +
       '<div class="orbi-ts" hidden></div>' +
-      '<form class="orbi-compose"><label class="orbi-launch-label" for="orbi-in">Message Orbi</label><textarea id="orbi-in" rows="1" maxlength="1500" placeholder="Message Orbi…"></textarea>' +
+      '<form class="orbi-compose"><label class="orbi-launch-label" for="orbi-in">Message Hermi</label><textarea id="orbi-in" rows="1" maxlength="1500" placeholder="Message Hermi…"></textarea>' +
       '<button type="submit" class="orbi-send" aria-label="Send">' + ICON.send + '</button></form>' +
-      '<p class="orbi-foot">Orbi is an AI and can make mistakes. Chats are stored as described in our <a href="/privacy-policy">Privacy Policy</a>.</p>';
+      '<p class="orbi-foot">Hermi is an AI and can make mistakes. Chats are stored as described in our <a href="/privacy-policy">Privacy Policy</a>.</p>';
     root.appendChild(panel);
     document.body.appendChild(root);
 
@@ -643,7 +643,7 @@
     panel.querySelector('.orbi-expand').addEventListener('click', function () { setExpanded(!S.expanded); track('expand'); });
     if (voiceBtn) voiceBtn.addEventListener('click', function () {
       setVoice(!S.voice); track(S.voice ? 'voice_on' : 'voice_off');
-      if (S.voice && !busy) { // read the latest reply aloud so the visitor hears Orbi straight away
+      if (S.voice && !busy) { // read the latest reply aloud so the visitor hears Hermi straight away
         for (var i = S.messages.length - 1; i >= 0; i--) { var m = S.messages[i]; if (m.role === 'assistant' && m.content && !m.err) { speak(m.content); break; } }
       }
     });
@@ -700,7 +700,7 @@
       if (S.open || S.nudged) return;
       if (auto) return open(false);
       var vName = pageVertical && pageVertical !== 'other' && GREET_NAME[pageVertical];
-      var text = vName ? 'Running ' + (/^[aeiou]/i.test(vName) ? 'an ' : 'a ') + vName + (/firm$/.test(vName) ? '' : ' business') + '? I can show you which agents fit.' : 'Hi, I\'m Orbi. Want a quick read on what fits your business?';
+      var text = vName ? 'Running ' + (/^[aeiou]/i.test(vName) ? 'an ' : 'a ') + vName + (/firm$/.test(vName) ? '' : ' business') + '? I can show you which agents fit.' : 'Hi, I\'m Hermi. Want a quick read on what fits your business?';
       var n = el('div', { class: 'orbi-nudge' });
       var b = el('button', { type: 'button', class: 'orbi-nudge-open' }, esc(text));
       var x = el('button', { type: 'button', class: 'orbi-nudge-x', 'aria-label': 'Dismiss' }, '&times;');
@@ -712,7 +712,7 @@
     }, auto ? 7000 : 5000);
   }
 
-  // Keep Orbi above the cookie banner while it is showing.
+  // Keep Hermi above the cookie banner while it is showing.
   function watchCookieBanner() {
     function upd() {
       var b = document.getElementById('dmm-cc');
@@ -768,7 +768,7 @@
   function idle() {
     dbg('page loaded; starting');
     // Start when the browser is idle, but never wait on that alone: some Safari versions
-    // never fire the idle callback, so a short timer starts Orbi regardless.
+    // never fire the idle callback, so a short timer starts Hermi regardless.
     if (window.requestIdleCallback) {
       try { window.requestIdleCallback(function () { dbg('idle callback fired'); boot(); }, { timeout: 2500 }); } catch (e) {}
     }

@@ -1,4 +1,4 @@
-// Orbi homepage agent: Cloudflare Worker routed at www.dmmkt.tech/api/orbi/*
+// Hermi homepage agent: Cloudflare Worker routed at www.dmmkt.tech/api/orbi/*
 
 import { streamChat } from './chat.js';
 import { synthesize, voiceProviders } from './tts.js';

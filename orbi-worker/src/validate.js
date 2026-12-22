@@ -28,7 +28,7 @@ export function cleanMessages(input) {
   msgs = merged;
 
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') throw new BadRequest('last message must be from the user');
-  // The widget greets locally, so a conversation can open with Orbi's line. The API
+  // The widget greets locally, so a conversation can open with Hermi's line. The API
   // needs a user turn first; record that the visitor opened the chat.
   if (msgs[0].role !== 'user') msgs.unshift({ role: 'user', content: OPENED });
 
@@ -42,7 +42,7 @@ export function cleanMessages(input) {
   return msgs;
 }
 
-export const OPENED = '(The visitor opened the Orbi chat on the website.)';
+export const OPENED = '(The visitor opened the Hermi chat on the website.)';
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -61,7 +61,7 @@ export function cleanLead(body) {
   return lead;
 }
 
-// Remove anything that looks like a phone number. Orbi must never show or say one.
+// Remove anything that looks like a phone number. Hermi must never show or say one.
 const PHONE = /(\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g;
 export function stripPhones(text) {
   return String(text).replace(PHONE, 'the Call us button');

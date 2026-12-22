@@ -1,4 +1,4 @@
-// HubSpot CRM: upsert the contact, then attach a note with Orbi's summary and transcript.
+// HubSpot CRM: upsert the contact, then attach a note with Hermi's summary and transcript.
 // Needs a private app token (HUBSPOT_TOKEN) with crm.objects.contacts.read/write scopes.
 // Notes are created through the CRM objects API on the same token.
 

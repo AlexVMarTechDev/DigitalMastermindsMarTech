@@ -1,4 +1,4 @@
-// Tier pricing used by Orbi for pre-scope estimates.
+// Tier pricing used by Hermi for pre-scope estimates.
 //
 // Every number matches the customer calculator (customer-calculator.html, TIERS and IND):
 // the low end of each range is AI agents only, the high end is digital marketing plus
@@ -7,7 +7,7 @@
 // diagnosis. When prices change, update both files.
 //
 // The browser widget reads these through GET /api/orbi/config, so this file is the
-// single source for the numbers Orbi shows in its estimate card.
+// single source for the numbers Hermi shows in its estimate card.
 
 export const TIERS = {
   foundation: {
@@ -90,7 +90,7 @@ export const VERTICALS = {
   other: 'Other',
 };
 
-// Site page slug -> vertical, so Orbi knows which vertical page the visitor is on.
+// Site page slug -> vertical, so Hermi knows which vertical page the visitor is on.
 export const PAGE_VERTICAL = {
   'med-spas': 'med-spas',
   'health-wellness': 'health-wellness',

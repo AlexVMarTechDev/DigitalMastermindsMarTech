@@ -1,4 +1,4 @@
-// POST /api/orbi/lead: the visitor submitted Orbi's contact form with consent.
+// POST /api/orbi/lead: the visitor submitted Hermi's contact form with consent.
 // Summarize the conversation, then send contact + note to HubSpot.
 
 import Anthropic from '@anthropic-ai/sdk';
@@ -16,7 +16,7 @@ const SUMMARY_SCHEMA = {
     painPoints: { type: 'array', items: { type: 'string' }, description: 'Where they are losing ground, in their words where possible.' },
     currentTools: { type: 'string', description: 'CRM, booking, phone and messaging tools mentioned, or "not discussed".' },
     teamSize: { type: 'string', description: 'Team size or number of locations, or "not discussed".' },
-    recommended: { type: 'array', items: { type: 'string' }, description: 'Agents and services Orbi recommended.' },
+    recommended: { type: 'array', items: { type: 'string' }, description: 'Agents and services Hermi recommended.' },
     fitScore: { type: 'integer', description: '1 (poor fit) to 5 (strong fit) for DMM, based on the good-fit criteria.' },
     fitReason: { type: 'string', description: 'One sentence explaining the score.' },
     nextStep: { type: 'string', description: 'Suggested next step for the DMM team.' },
@@ -28,7 +28,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 export function transcriptText(messages) {
   return (messages || [])
     .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
-    .map((m) => `${m.role === 'user' ? 'Visitor' : 'Orbi'}: ${stripPhones(m.content).slice(0, 1500)}`)
+    .map((m) => `${m.role === 'user' ? 'Visitor' : 'Hermi'}: ${stripPhones(m.content).slice(0, 1500)}`)
     .join('\n')
     .slice(-20000);
 }
@@ -39,7 +39,7 @@ export async function summarize(env, transcript, client) {
   const res = await anthropic.beta.messages.create({
     model: env.CLAUDE_MODEL || DEFAULT_MODEL,
     max_tokens: 2000,
-    system: 'You write CRM notes for Digital Masterminds, a digital marketing and AI agent agency for service businesses. Summarize the website chat between a visitor and Orbi, the site assistant, for the sales team. Be factual; do not invent details that were not said.',
+    system: 'You write CRM notes for Digital Masterminds, a digital marketing and AI agent agency for service businesses. Summarize the website chat between a visitor and Hermi, the site assistant, for the sales team. Be factual; do not invent details that were not said.',
     messages: [{ role: 'user', content: `<transcript>\n${transcript}\n</transcript>` }],
     output_config: { effort: 'low', format: { type: 'json_schema', schema: SUMMARY_SCHEMA } },
     betas: ['server-side-fallback-2026-07-01'],
@@ -53,7 +53,7 @@ export async function summarize(env, transcript, client) {
 export function noteHtml({ lead, vertical, tier, summary, transcript, page, attribution, wantsCall }) {
   const t = tier ? TIERS[tier] : null;
   const rows = [
-    ['Source', 'Orbi website assistant'],
+    ['Source', 'Hermi website assistant'],
     ['Page', page || '/'],
     ['Vertical', vertical ? `${VERTICALS[vertical]} (${vertical})` : 'not identified'],
     ['Estimated tier', t ? `${t.name}: starting at ${formatRange(rangesFor(tier, vertical).monthly)}/mo + ${formatRange(rangesFor(tier, vertical).setup)} setup (pre-scope, before diagnosis)` : 'not estimated'],
@@ -67,13 +67,13 @@ export function noteHtml({ lead, vertical, tier, summary, transcript, page, attr
   const attr = attribution && attribution.p ? Object.entries(attribution.p).map(([k, v]) => `${k}=${v}`).join(', ') : '';
   if (attr) rows.push(['Attribution', attr]);
 
-  let html = `<p><strong>Orbi lead: ${esc(lead.firstname)} ${esc(lead.lastname)}, ${esc(lead.company)}</strong></p>`;
+  let html = `<p><strong>Hermi lead: ${esc(lead.firstname)} ${esc(lead.lastname)}, ${esc(lead.company)}</strong></p>`;
   html += `<p>Tags: #orbi #vertical-${esc(vertical || 'unknown')} #tier-${esc(tier || 'none')}</p>`;
   html += '<ul>' + rows.map(([k, v]) => `<li><strong>${esc(k)}:</strong> ${esc(v)}</li>`).join('') + '</ul>';
   if (summary) {
     html += `<p><strong>Summary:</strong> ${esc(summary.summary)}</p>`;
     if (summary.painPoints?.length) html += `<p><strong>Where they're losing ground:</strong></p><ul>${summary.painPoints.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`;
-    if (summary.recommended?.length) html += `<p><strong>Orbi recommended:</strong> ${esc(summary.recommended.join('; '))}</p>`;
+    if (summary.recommended?.length) html += `<p><strong>Hermi recommended:</strong> ${esc(summary.recommended.join('; '))}</p>`;
     html += `<p><strong>Next step:</strong> ${esc(summary.nextStep)}</p>`;
   }
   html += '<p><strong>Before the call:</strong> send the tech-stack intake (CRM, booking, phone and messaging tools).</p>';
