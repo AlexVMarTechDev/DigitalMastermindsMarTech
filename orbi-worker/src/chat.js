@@ -1,4 +1,4 @@
-// POST /api/orbi/chat: streams Orbi's reply to the browser as server-sent events.
+// POST /api/orbi/chat: streams Hermi's reply to the browser as server-sent events.
 //
 // Events (one JSON object per `data:` line):
 //   {type:"text", text}            a piece of the reply (may contain [tags])

@@ -1,4 +1,4 @@
--- Orbi conversation logs and analytics (Cloudflare D1).
+-- Hermi conversation logs and analytics (Cloudflare D1).
 -- Apply with: npx wrangler d1 execute orbi --remote --file=schema.sql
 
 CREATE TABLE IF NOT EXISTS sessions (

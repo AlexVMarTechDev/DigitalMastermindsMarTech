@@ -1,4 +1,4 @@
-// POST /api/orbi/tts: turns one sentence of Orbi's reply into speech, returning the
+// POST /api/orbi/tts: turns one sentence of Hermi's reply into speech, returning the
 // audio plus per-character timing for lip-sync. Voice keys stay in the Worker; the
 // browser only sees audio and timings.
 
@@ -22,7 +22,7 @@ export function cleanSpeechText(text) {
 // Voice providers, tried in order. Both speak ElevenLabs' API, so one client serves both:
 //   1. VoiceStudio (self-hosted, ElevenLabs-compatible), when VOICESTUDIO_URL is set.
 //   2. ElevenLabs, when ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID are set.
-// If the first fails (server down, timeout), Orbi falls back to the next.
+// If the first fails (server down, timeout), Hermi falls back to the next.
 export function voiceProviders(env) {
   const list = [];
   if (env.VOICESTUDIO_URL && env.VOICESTUDIO_VOICE_ID) {

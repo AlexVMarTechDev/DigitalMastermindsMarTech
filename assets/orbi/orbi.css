@@ -1,4 +1,4 @@
-/* Orbi: Digital Masterminds site assistant. Loaded by /assets/orbi/orbi.js after the page. */
+/* Hermi: Digital Masterminds site assistant. Loaded by /assets/orbi/orbi.js after the page. */
 #orbi-root{
   --o-bg:#120F1C;--o-raised:#1C1829;--o-border:#2E2742;--o-text:#EDE6FA;--o-soft:#A9A1BE;
   --o-violet:#6D28D9;--o-amethyst:#8B5CF6;--o-lavender:#C9B6F5;--o-user:#6D28D9;
@@ -98,7 +98,7 @@
 .orbi-foot a{color:var(--o-soft)}
 .orbi-ts{padding:0 12px}
 
-/* Highlight for things Orbi points at */
+/* Highlight for things Hermi points at */
 .orbi-spotlight{outline:3px solid #8B5CF6!important;outline-offset:6px!important;border-radius:12px;animation:orbiSpot 1.2s ease-in-out 3}
 
 /* Avatar */
