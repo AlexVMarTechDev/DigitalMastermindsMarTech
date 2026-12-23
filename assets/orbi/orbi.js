@@ -529,7 +529,7 @@
       box.innerHTML = '<p class="orbi-k">Starting price point' + (v && cfg.verticals[v] && v !== 'other' ? ' · ' + esc(cfg.verticals[v]) : '') + '</p><h3>' + esc(t.name) + ' <span style="font-weight:500;color:#A9A1BE">· ' + esc(t.tagline) + '</span></h3>' +
         '<p class="orbi-price">' + range(adj(priced('monthly'))) + ' <small>/ month</small></p>' +
         '<p style="margin:0;font-size:13.5px;color:#D9D4E3">AI agents only at the low end, with digital marketing at the high end. One-time setup ' + range(adj(priced('setup'))) + '. Up to ' + t.conversations.toLocaleString('en-US') + ' agent conversations a month.</p>' +
-        '<ul>' + t.includes.slice(0, 4).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+        '<ul>' + ((own && own.includes) || t.includes).slice(0, 4).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
         '<p class="orbi-fine">Starting points, not a quote. Your plan is tailored to your needs after your DMM Diagnosis. Ad spend is separate.</p>';
       var act = el('div', { class: 'orbi-actions' });
       act.appendChild(linkBtn('Open the calculator', CALC_URL, '', 'calculator_click'));

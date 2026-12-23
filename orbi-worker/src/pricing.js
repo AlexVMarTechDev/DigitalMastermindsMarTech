@@ -70,11 +70,21 @@ export const TIER_IDS = Object.keys(TIERS);
 export const NICHE = { 'health-wellness': 0.95, 'law-firms': 1.1, franchises: 1.2 };
 
 // Industries with their own AI-agent prices (the calculator's IND[...].ai). These replace TIERS[...].ai.
+// Real estate Full Journey leaves out AI voice and the video avatar, which are add-ons there.
 export const AI_RATES = {
   'real-estate': {
     foundation: { setup: 1600, monthly: 875 },
     growth: { setup: 3000, monthly: 1800 },
-    full: { setup: 5000, monthly: 3500 },
+    full: {
+      setup: 5000,
+      monthly: 3500,
+      includes: [
+        'Everything in Growth',
+        'Content and creative agents',
+        'Paid search support and market analysis',
+        'Client dashboard, live reporting and ongoing tuning',
+      ],
+    },
   },
 };
 
@@ -143,5 +153,5 @@ export function pricingTable() {
   return TIER_IDS.map((id) => {
     const t = TIERS[id];
     return `- ${t.name} (tag id "${id}"): starting at ${formatRange(t.monthly)} per month (AI agents only at the low end, AI agents plus digital marketing at the high end), plus a one-time setup fee of ${formatRange(t.setup)}. Up to ${t.conversations.toLocaleString('en-US')} agent conversations a month. Diagnosis depth: ${t.diagnosis}. Includes: ${t.includes.join('; ')}.`;
-  }).join('\n') + `\nIndustry adjustments (applied to every figure above, as in the calculator): Health & Wellness x0.95, Law Firms x1.1, Franchises & Multi-Locations x1.2, all other industries x1.0. Example: Growth for a franchise starts at ${formatRange(rangesFor('growth', 'franchises').monthly)} per month.\nReal Estate & Property Management has its own Foundation price: starting at ${formatRange(rangesFor('foundation', 'real-estate').monthly)} per month plus a one-time setup fee of ${formatRange(rangesFor('foundation', 'real-estate').setup)}. Its Growth and Full Journey prices match the table. Virtual staging with a video tour is separate, at $225 per unit.`;
+  }).join('\n') + `\nIndustry adjustments (applied to every figure above, as in the calculator): Health & Wellness x0.95, Law Firms x1.1, Franchises & Multi-Locations x1.2, all other industries x1.0. Example: Growth for a franchise starts at ${formatRange(rangesFor('growth', 'franchises').monthly)} per month.\nReal Estate & Property Management has its own Foundation price: starting at ${formatRange(rangesFor('foundation', 'real-estate').monthly)} per month plus a one-time setup fee of ${formatRange(rangesFor('foundation', 'real-estate').setup)}. Its Growth and Full Journey prices match the table, but for this industry the AI voice agent and the AI video avatar are not included in Full Journey: both are add-ons priced in the quote (the avatar only with Full Journey). Virtual staging with a video tour is separate, at $225 per unit.`;
 }

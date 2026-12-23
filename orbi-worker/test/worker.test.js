@@ -9,7 +9,7 @@ import { cleanSpeechText, synthesize, voiceProviders } from '../src/tts.js';
 import { HubSpot } from '../src/hubspot.js';
 import { noteHtml, submitLead } from '../src/lead.js';
 import { DEFAULT_SYSTEM_PROMPT } from '../src/knowledge.js';
-import { normalizeTier, normalizeVertical, rangesFor, verticalForPath } from '../src/pricing.js';
+import { AI_RATES, normalizeTier, normalizeVertical, rangesFor, verticalForPath } from '../src/pricing.js';
 
 const ORIGIN = 'https://www.dmmkt.tech';
 const baseEnv = { SESSION_SECRET: 'test-secret', ALLOWED_ORIGINS: ORIGIN, ALLOW_NO_TURNSTILE: 'true' };
@@ -57,6 +57,7 @@ test('ranges match the calculator, with industry multipliers', () => {
   assert.deepEqual(rangesFor('growth', 'health-wellness').setup, [2850, 6175]);
   assert.deepEqual(rangesFor('foundation', 'real-estate'), { monthly: [875, 2375], setup: [1600, 4100], factor: 1 });
   assert.deepEqual(rangesFor('growth', 'real-estate').monthly, [1800, 4300]);
+  assert.doesNotMatch(AI_RATES['real-estate'].full.includes.join(' '), /voice|avatar/i);
 });
 
 test('pricing helpers normalize tags and page slugs', () => {
