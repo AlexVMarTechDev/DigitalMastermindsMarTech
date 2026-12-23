@@ -247,7 +247,7 @@ body{padding-top:0}
 
       <section class="panel" id="pmForm" aria-labelledby="h-pm" tabindex="-1" hidden>
         <h2 id="h-pm">3. Property management <span class="hint">optional</span></h2>
-        <p class="note" style="margin-top:0">Turn on what you’d like help with. Agents and templates are part of the AI agent price of the package that covers them. Staging is priced per unit.</p>
+        <p class="note" style="margin-top:0">Turn on what you’d like help with. Agents and templates are part of the AI agent price of the package that covers them. Staging is priced per unit, and add-ons have their own price.</p>
         <div id="pmOpts"></div>
         <div class="row2" style="margin-top:12px">
           <div><label class="f" for="pmUnits">Units you manage <span class="hint">optional</span></label><input id="pmUnits" type="number" min="0" step="1" inputmode="numeric"></div>
@@ -414,6 +414,10 @@ function aiAgents(){return fullAi()?fullAi().agents:TIERS[S.tier].agents}
 function aiList(){return fullAi()?fullAi().list:TIERS[S.tier].aiList}
 function aiFee(){return IND[S.ind].ai?IND[S.ind].ai[S.tier]:TIERS[S.tier].ai}
 var STAGE_FEE=225; // virtual staging and video tour, per unit
+// Real estate add-on prices: AI voice per tier (min = call minutes included a month), video avatar with Full Journey only.
+var ADDON={voice:[{setup:900,ret:225,min:240},{setup:1200,ret:450,min:720},{setup:1800,ret:825,min:1800}],avatar:[null,null,{setup:2400,ret:1150,min:500}]};
+function addOn(id){return ADDON[id]?ADDON[id][S.tier]:null}
+function addOnFees(){var t={setup:0,ret:0};if(S.mix!=='dm')pmPicked().forEach(function(o){var a=o.addon&&addOn(o.id);if(a){t.setup+=a.setup;t.ret+=a.ret}});return t}
 var SCEN=[{k:'Conservative',cpl:1.25,cl:.75},{k:'Expected',cpl:1,cl:1},{k:'Optimistic',cpl:.8,cl:1.2}];
 // AI usage assumptions (edit to match vendor invoices)
 var AI={tokIn:9000,tokOut:1600,minSaved:6,uplift:.10,ramp:.5};
@@ -444,8 +448,8 @@ var PM={ind:'real-estate',opts:[
  {id:'budget-notes',name:'Budget Notes Agent',sub:'Drafts the first version of your budget variance notes',group:'AI agents',tier:2},
  {id:'templates',name:'Template setup',sub:'Property packets, move-in and move-out letters, listings, leases and FAQs',group:'Templates and photos',tier:0},
  {id:'staging',name:'Virtual staging and video tours',sub:'Your photos of empty units, staged and turned into a short tour. $225 per unit',group:'Templates and photos'},
- {id:'voice',name:'AI voice agent',sub:'Answers calls and after-hours inquiries',group:'Add-ons, priced in your quote',addon:true},
- {id:'avatar',name:'Interactive video avatar',sub:'Greets visitors in several languages. Available with Full Journey',group:'Add-ons, priced in your quote',addon:true,needs:2}]};
+ {id:'voice',name:'AI voice agent',sub:'Answers calls and after-hours inquiries. From $225 a month, by package',group:'Add-ons',addon:true},
+ {id:'avatar',name:'Interactive video avatar',sub:'Greets visitors in several languages. Available with Full Journey, $1,150 a month',group:'Add-ons',addon:true,needs:2}]};
 var $=function(id){return document.getElementById(id)};
 var fm=function(n){return '$'+Math.round(n).toLocaleString('en-US')};
 var fn=function(n,d){return n.toLocaleString('en-US',{maximumFractionDigits:d==null?0:d})};
@@ -494,9 +498,9 @@ function model(sc){
  var nf=I.niche;
  var extraPages=dmOn?Math.max(0,S.pages-T.pages):0;
  var pageCost=extraPages*PAGE_FEE;
- var A=aiFee(),stage=stageCost();
- var setup=((dmOn?T.dm.setup:0)+(aiOn?A.setup:0))*nf+pageCost;
- var ret=((dmOn?T.dm.ret:0)+(aiOn?A.ret:0))*nf+stage;
+ var A=aiFee(),stage=stageCost(),add=addOnFees();
+ var setup=((dmOn?T.dm.setup:0)+(aiOn?A.setup:0))*nf+pageCost+add.setup;
+ var ret=((dmOn?T.dm.ret:0)+(aiOn?A.ret:0))*nf+stage+add.ret;
  var H=S.hz;
  var rev=0,c=-setup,pay=null;
  for(var m=1;m<=24;m++){
@@ -609,8 +613,8 @@ function render(){
  // property management
  var pm=pmPicked();
  $('pmForm').hidden=S.ind!==PM.ind;$('pmStageRow').hidden=!S.pm.staging;$('pmPanel').hidden=!pm.length;
- $('pmList').innerHTML=pm.map(function(o){return '<li>'+o.name+(o.id==='staging'&&S.pmStage?', '+fn(S.pmStage)+(S.pmStage===1?' unit':' units')+' a month, '+fm(stageCost())+' a month':'')+(o.addon?', add-on priced in your quote'+(o.needs>S.tier?' (available with '+TIERS[o.needs].name+')':''):o.id==='staging'?(S.pmStage?'':', $225 per unit (add how many units to include it)'):!aiOn?' (needs AI agents turned on under Services)':o.tier>S.tier?' (starts with the '+TIERS[o.tier].name+' package)':', included in '+T.name)+'</li>'}).join('');
- $('pmNote').textContent=(S.pmUnits?'For '+fn(S.pmUnits)+(S.pmUnits===1?' unit':' units')+' under management. ':'')+'Included agents and staged units are counted in the estimate above'+(pm.some(function(o){return o.addon})?'; add-ons priced in your quote are not':'')+'. Final pricing is confirmed after your diagnosis. Use \u201cSend my estimate\u201d below to share your choices with us.';
+ $('pmList').innerHTML=pm.map(function(o){return '<li>'+o.name+(o.id==='staging'&&S.pmStage?', '+fn(S.pmStage)+(S.pmStage===1?' unit':' units')+' a month, '+fm(stageCost())+' a month':'')+(o.addon?(!aiOn?' (needs AI agents turned on under Services)':o.needs>S.tier?' (available with the '+TIERS[o.needs].name+' package)':', add-on: '+fm(addOn(o.id).ret)+' a month plus '+fm(addOn(o.id).setup)+' setup, up to '+fn(addOn(o.id).min)+' minutes a month'):o.id==='staging'?(S.pmStage?'':', $225 per unit (add how many units to include it)'):!aiOn?' (needs AI agents turned on under Services)':o.tier>S.tier?' (starts with the '+TIERS[o.tier].name+' package)':', included in '+T.name)+'</li>'}).join('');
+ $('pmNote').textContent=(S.pmUnits?'For '+fn(S.pmUnits)+(S.pmUnits===1?' unit':' units')+' under management. ':'')+'Included agents, staged units and available add-ons are counted in the estimate above. Final pricing is confirmed after your diagnosis. Use \u201cSend my estimate\u201d below to share your choices with us.';
  // included
  $('incl').innerHTML=
   (dmOn?'<div><h3>Digital marketing</h3><ul class="chk" style="margin-top:10px">'+T.dmList.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>':'')+
@@ -651,7 +655,7 @@ window.DMM_CALC={payload:function(){
  var rd=function(n){return Math.round(n)};
  var pm=pmPicked(),A=S.mix!=='dm'?aiFee():null;
  // quoteRequest comes first so it is readable at the top of the "Full estimate JSON" field in HubSpot.
- return {quoteRequest:pm.length?'Real estate and property management: '+pm.map(function(o){return o.name+(o.addon?' (add-on, needs a price)':'')}).join(', ')+(S.pmUnits?'. Units managed: '+S.pmUnits:'')+(S.pm.staging&&S.pmStage?'. Units to stage a month: '+S.pmStage:''):undefined,
+ return {quoteRequest:pm.length?'Real estate and property management: '+pm.map(function(o){return o.name+(o.addon?(A&&addOn(o.id)?' (add-on, '+fm(addOn(o.id).ret)+'/mo + '+fm(addOn(o.id).setup)+' setup)':' (add-on, not in the estimate)'):'')}).join(', ')+(S.pmUnits?'. Units managed: '+S.pmUnits:'')+(S.pm.staging&&S.pmStage?'. Units to stage a month: '+S.pmStage:''):undefined,
   schema:'dmm.calc.v1',
   inputs:{industry:S.ind,industryName:I.name,servicesMix:S.mix,package:T.id,packageName:T.name,goal:S.goal,horizonMonths:S.hz,platforms:plats,monthlyAdSpend:S.spend,
    valuePerCustomer:S.ltv,closeRatePct:S.close,existingInquiries:S.exist,hourlyRate:S.rate,rampMonths:S.ramp,productsOrServices:S.pages,websiteStatus:S.site,customAppInterest:(S.tier===2&&S.app)},
@@ -659,7 +663,7 @@ window.DMM_CALC={payload:function(){
    paybackMonth:R.pay,leadsPerMonth:rd(R.leads),customersPerMonth:Math.round(R.cust*10)/10,aiConversationsPerMonth:rd(R.convs),
    scenarios:{conservative:{customers:Math.round(Lo.cust*10)/10,net:rd(Lo.net)},expected:{customers:Math.round(R.cust*10)/10,net:rd(R.net)},optimistic:{customers:Math.round(Hi.cust*10)/10,net:rd(Hi.net)}}},
   addOns:{extraLandingPages:R.extraPages,newWebsite:S.site==='need',customApp:(S.tier===2&&S.app),extraAdPlatforms:plats.filter(function(p){return p==='tiktok'||p==='reddit'||p==='quora'}),
-   propertyManagement:pm.length?{selections:pm.map(function(o){return o.id}),unitsManaged:S.pmUnits||null,unitsToStagePerMonth:S.pm.staging&&S.pmStage?S.pmStage:null,aiAgentSetup:A?A.setup:null,aiAgentMonthly:A?A.ret:null,stagingMonthly:stageCost(),addOnsToQuote:pm.filter(function(o){return o.addon}).map(function(o){return o.id}),needsHigherPackage:pm.filter(function(o){return Math.max(o.tier||0,o.needs||0)>S.tier}).map(function(o){return o.id}),startedFrom:S.pmFrom||null}:null}};
+   propertyManagement:pm.length?{selections:pm.map(function(o){return o.id}),unitsManaged:S.pmUnits||null,unitsToStagePerMonth:S.pm.staging&&S.pmStage?S.pmStage:null,aiAgentSetup:A?A.setup:null,aiAgentMonthly:A?A.ret:null,stagingMonthly:stageCost(),addOns:pm.filter(function(o){return o.addon&&A&&addOn(o.id)}).map(function(o){var a=addOn(o.id);return {id:o.id,setup:a.setup,monthly:a.ret,minutesIncluded:a.min}}),needsHigherPackage:pm.filter(function(o){return Math.max(o.tier||0,o.needs||0)>S.tier}).map(function(o){return o.id}),startedFrom:S.pmFrom||null}:null}};
 }};
 
 init();
