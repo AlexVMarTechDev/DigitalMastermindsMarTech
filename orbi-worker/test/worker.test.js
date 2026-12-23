@@ -59,6 +59,7 @@ test('ranges match the calculator, with industry multipliers', () => {
   assert.deepEqual(rangesFor('growth', 'real-estate').monthly, [1800, 4300]);
   assert.doesNotMatch(AI_RATES['real-estate'].full.includes.join(' '), /voice|avatar/i);
   assert.match(pricingTable(), /voice agent add-on: Foundation \$225 per month plus \$900 setup, up to 240 minutes a month; Growth \$450 .*Full Journey \$825 /);
+  assert.match(pricingTable(), /Each extra call minute is \$0\.30\./);
   assert.match(pricingTable(), /avatar add-on: Full Journey \$1,150 per month plus \$2,400 setup/);
 });
 

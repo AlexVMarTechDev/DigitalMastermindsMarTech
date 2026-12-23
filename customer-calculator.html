@@ -416,6 +416,7 @@ function aiFee(){return IND[S.ind].ai?IND[S.ind].ai[S.tier]:TIERS[S.tier].ai}
 var STAGE_FEE=225; // virtual staging and video tour, per unit
 // Real estate add-on prices: AI voice per tier (min = call minutes included a month), video avatar with Full Journey only.
 var ADDON={voice:[{setup:900,ret:225,min:240},{setup:1200,ret:450,min:720},{setup:1800,ret:825,min:1800}],avatar:[null,null,{setup:2400,ret:1150,min:500}]};
+var EXTRA_CALL_MIN=0.30; // each AI voice call minute above the included minutes
 function addOn(id){return ADDON[id]?ADDON[id][S.tier]:null}
 function addOnFees(){var t={setup:0,ret:0};if(S.mix!=='dm')pmPicked().forEach(function(o){var a=o.addon&&addOn(o.id);if(a){t.setup+=a.setup;t.ret+=a.ret}});return t}
 var SCEN=[{k:'Conservative',cpl:1.25,cl:.75},{k:'Expected',cpl:1,cl:1},{k:'Optimistic',cpl:.8,cl:1.2}];
@@ -613,7 +614,7 @@ function render(){
  // property management
  var pm=pmPicked();
  $('pmForm').hidden=S.ind!==PM.ind;$('pmStageRow').hidden=!S.pm.staging;$('pmPanel').hidden=!pm.length;
- $('pmList').innerHTML=pm.map(function(o){return '<li>'+o.name+(o.id==='staging'&&S.pmStage?', '+fn(S.pmStage)+(S.pmStage===1?' unit':' units')+' a month, '+fm(stageCost())+' a month':'')+(o.addon?(!aiOn?' (needs AI agents turned on under Services)':o.needs>S.tier?' (available with the '+TIERS[o.needs].name+' package)':', add-on: '+fm(addOn(o.id).ret)+' a month plus '+fm(addOn(o.id).setup)+' setup, up to '+fn(addOn(o.id).min)+' minutes a month'):o.id==='staging'?(S.pmStage?'':', $225 per unit (add how many units to include it)'):!aiOn?' (needs AI agents turned on under Services)':o.tier>S.tier?' (starts with the '+TIERS[o.tier].name+' package)':', included in '+T.name)+'</li>'}).join('');
+ $('pmList').innerHTML=pm.map(function(o){return '<li>'+o.name+(o.id==='staging'&&S.pmStage?', '+fn(S.pmStage)+(S.pmStage===1?' unit':' units')+' a month, '+fm(stageCost())+' a month':'')+(o.addon?(!aiOn?' (needs AI agents turned on under Services)':o.needs>S.tier?' (available with the '+TIERS[o.needs].name+' package)':', add-on: '+fm(addOn(o.id).ret)+' a month plus '+fm(addOn(o.id).setup)+' setup, up to '+fn(addOn(o.id).min)+' minutes a month'+(o.id==='voice'?', then $'+EXTRA_CALL_MIN.toFixed(2)+' for each extra minute':'')):o.id==='staging'?(S.pmStage?'':', $225 per unit (add how many units to include it)'):!aiOn?' (needs AI agents turned on under Services)':o.tier>S.tier?' (starts with the '+TIERS[o.tier].name+' package)':', included in '+T.name)+'</li>'}).join('');
  $('pmNote').textContent=(S.pmUnits?'For '+fn(S.pmUnits)+(S.pmUnits===1?' unit':' units')+' under management. ':'')+'Included agents, staged units and available add-ons are counted in the estimate above. Final pricing is confirmed after your diagnosis. Use \u201cSend my estimate\u201d below to share your choices with us.';
  // included
  $('incl').innerHTML=
