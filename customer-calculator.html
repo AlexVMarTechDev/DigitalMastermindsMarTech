@@ -103,6 +103,7 @@ summary{cursor:pointer;font-weight:600;font-size:14px}
 .plat input,.chkrow input{margin-top:3px;accent-color:var(--violet)}
 .plat b{font-size:14px;display:block}.plat span{font-size:12px;color:var(--ink2)}
 .plat.on{border-color:var(--violet);background:var(--violet-soft)}
+.pm-opt{align-items:flex-start}.pm-opt b{display:block;font-weight:600;color:var(--ink)}.pm-opt span span{display:block;color:var(--ink2);font-size:12.5px}
 .chkrow{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin-top:14px;cursor:pointer}
 .disc{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:22px;background:var(--surface)}
 .disc h2{font-size:15px;margin-bottom:6px}
@@ -243,6 +244,16 @@ body{padding-top:0}
         </div>
         <label class="chkrow" id="appRow" hidden><input type="checkbox" id="app"> I'm interested in custom technology or app development for my business</label>
       </section>
+
+      <section class="panel" id="pmForm" aria-labelledby="h-pm" tabindex="-1" hidden>
+        <h2 id="h-pm">3. Property management <span class="hint">optional, priced in your quote</span></h2>
+        <p class="note" style="margin-top:0">Turn on what you’d like help with. We send your choices to a strategist, who prepares your quote.</p>
+        <div id="pmOpts"></div>
+        <div class="row2" style="margin-top:12px">
+          <div><label class="f" for="pmUnits">Units you manage <span class="hint">optional</span></label><input id="pmUnits" type="number" min="0" step="1" inputmode="numeric"></div>
+          <div id="pmStageRow" hidden><label class="f" for="pmStage">Units to stage each month <span class="hint">optional</span></label><input id="pmStage" type="number" min="0" step="1" inputmode="numeric"></div>
+        </div>
+      </section>
     </div>
 
     <div class="results">
@@ -263,6 +274,12 @@ body{padding-top:0}
         <h2>Paid search and paid social for your industry</h2>
         <div class="tw"><table id="bench"></table></div>
         <p class="note" id="benchNote"></p>
+      </section>
+
+      <section class="panel" id="pmPanel" aria-live="polite" hidden>
+        <h2>Your property management selections</h2>
+        <ul class="chk" id="pmList"></ul>
+        <p class="note" id="pmNote"></p>
       </section>
 
       <section class="panel" id="aiPanel">
@@ -348,7 +365,7 @@ var IND={
   se:{cpc:5.42,ctr:6.64,cvr:8.18,cpl:66.69,lbl:'WordStream/LocaliQ 2026, all-industry average'},
   so:{cpc:1.80,ctr:2.70,cpl:27.39,src:1,lbl:'WordStream/LocaliQ 2026 Facebook lead campaigns, all-industry average (no franchise category)'},
   spend:[1500,3000,6000],ltv:3000,close:10,exist:120,appt:.35,call:.35,spendSrc:false,spendNote:'Per location. No franchise-specific benchmark is published, so this uses all-industry averages. Home-service and fitness franchises run higher.',cac:'',ltvSrc:false},
- 'real-estate':{name:'Real Estate',niche:1.0,
+ 'real-estate':{name:'Real Estate & Property Management',niche:1.0,
   se:{cpc:3.22,ctr:7.61,cvr:3.70,cpl:102.51,lbl:'LocaliQ 2026, Real Estate'},
   so:{cpc:1.27,ctr:4.17,cpl:13.74,src:1,lbl:'WordStream/LocaliQ 2026 Facebook lead campaigns, Real Estate'},
   spend:[1500,3000,6000],ltv:5000,close:3,exist:60,appt:.40,call:.25,spendSrc:false,spendNote:'No published minimum. Ladder is a DMM planning assumption. Real estate leads close at low rates, so volume matters more than in other fields.',cac:'',ltvSrc:false},
@@ -404,8 +421,17 @@ var SRC=[
 ];
 
 /* ---------- STATE ---------- */
-var S={ind:'med-spas',mix:'bundle',tier:1,goal:'leads',hz:6,spend:0,ltv:0,close:0,exist:0,rate:25,ramp:2,spendTouched:false,plat:{g:true,m:true,t:false,r:false,q:false},pages:3,site:'have',app:false};
+var S={ind:'med-spas',mix:'bundle',tier:1,goal:'leads',hz:6,spend:0,ltv:0,close:0,exist:0,rate:25,ramp:2,spendTouched:false,plat:{g:true,m:true,t:false,r:false,q:false},pages:3,site:'have',app:false,pm:{},pmUnits:0,pmStage:0,pmFrom:''};
 var PAGE_FEE=750; // placeholder add-on price per extra landing page
+// Property management options (real-estate only). No list prices: each selection is priced in the client's quote.
+var PM={ind:'real-estate',opts:[
+ {id:'rental-inquiry',name:'Rental Inquiry Agent',sub:'Answers listing questions and offers showing times',group:'AI agents'},
+ {id:'repair-request',name:'Repair Request Agent',sub:'Sorts repair requests and puts urgent ones first',group:'AI agents'},
+ {id:'lease-summary',name:'Lease Summary Agent',sub:'Drafts key dates, rent terms and responsibilities for your team to check',group:'AI agents'},
+ {id:'invoice-insurance',name:'Invoice and Insurance Agent',sub:'Pulls invoice details and flags insurance certificates about to expire',group:'AI agents'},
+ {id:'budget-notes',name:'Budget Notes Agent',sub:'Drafts the first version of your budget variance notes',group:'AI agents'},
+ {id:'templates',name:'Template setup',sub:'Property packets, move-in and move-out letters, listings, leases and FAQs',group:'Templates and photos'},
+ {id:'staging',name:'Virtual staging and video tours',sub:'Your photos of empty units, staged and turned into a short tour',group:'Templates and photos'}]};
 var $=function(id){return document.getElementById(id)};
 var fm=function(n){return '$'+Math.round(n).toLocaleString('en-US')};
 var fn=function(n,d){return n.toLocaleString('en-US',{maximumFractionDigits:d==null?0:d})};
@@ -419,6 +445,7 @@ function activePlat(){
  if(!g&&!social.length)g=true;
  return {g:g,social:social};
 }
+function pmPicked(){return S.ind===PM.ind?PM.opts.filter(function(o){return S.pm[o.id]}):[]}
 function model(sc){
  var I=IND[S.ind],T=TIERS[S.tier];
  var dmOn=S.mix!=='ai',aiOn=S.mix!=='dm';
@@ -474,6 +501,17 @@ function build(){
  var s=$('ind');s.innerHTML=Object.keys(IND).map(function(k){return '<option value="'+k+'">'+IND[k].name+'</option>'}).join('');
  $('plats').innerHTML=['g','m','t','r','q'].map(function(k){var P=PLAT[k];return '<label class="plat" data-k="'+k+'"><input type="checkbox" data-k="'+k+'"'+(S.plat[k]?' checked':'')+'><div><b>'+P.name+'</b><span>'+P.role+(k==='t'||k==='r'||k==='q'?' · placeholder data':'')+'</span></div></label>'}).join('');
  $('tier').innerHTML=TIERS.map(function(t,i){return '<button type="button" data-v="'+i+'" aria-pressed="'+(i==S.tier)+'"><b>'+t.name+'</b><span>'+t.sub+'</span></button>'}).join('');
+ var grp='';
+ $('pmOpts').innerHTML=PM.opts.map(function(o){var h=o.group!==grp?'<h3 style="margin-top:16px">'+(grp=o.group)+'</h3>':'';return h+'<label class="chkrow pm-opt"><input type="checkbox" data-pm="'+o.id+'"'+(S.pm[o.id]?' checked':'')+'> <span><b>'+o.name+'</b><span>'+o.sub+'</span></span></label>'}).join('');
+}
+// Links from the industry pages: ?industry=real-estate&add=property-management or &add=staging
+function fromLink(){
+ var q;try{q=new URLSearchParams(location.search)}catch(e){return}
+ var i=q.get('industry'),a=q.get('add');
+ if(i&&Object.prototype.hasOwnProperty.call(IND,i))S.ind=i;
+ if(S.ind!==PM.ind||(a!=='property-management'&&a!=='staging'))return;
+ S.pmFrom='Real Estate & Property Management page';
+ S.pm[a==='staging'?'staging':'rental-inquiry']=true;
 }
 function applyIndustry(){
  var I=IND[S.ind];S.ltv=I.ltv;S.close=I.close;S.exist=I.exist;
@@ -552,6 +590,11 @@ function render(){
   var over=R.convs>T.allow?'<div class="alert">Your estimated volume is above this package\'s allowance. Overage is reviewed case by case, or you can move up a package.</div>':'';
   $('aiNote').innerHTML='Volume is leads from ads plus the inquiries you get today. Each conversation is modeled at about '+fn(AI.tokIn)+' input and '+fn(AI.tokOut)+' output tokens '+tag(false)+'. Agents can share a conversation, so shares add to more than 100%. Staff time saved is modeled at '+AI.minSaved+' minutes per conversation '+tag(false)+'. Faster first response is modeled as '+Math.round(AI.uplift*100)+'% more of your current inquiries becoming customers '+tag(false)+'.'+over;
  }
+ // property management
+ var pm=pmPicked();
+ $('pmForm').hidden=S.ind!==PM.ind;$('pmStageRow').hidden=!S.pm.staging;$('pmPanel').hidden=!pm.length;
+ $('pmList').innerHTML=pm.map(function(o){return '<li>'+o.name+(o.id==='staging'&&S.pmStage?', '+fn(S.pmStage)+(S.pmStage===1?' unit':' units')+' a month':'')+'</li>'}).join('');
+ $('pmNote').textContent=(S.pmUnits?'For '+fn(S.pmUnits)+(S.pmUnits===1?' unit':' units')+' under management. ':'')+'These are priced in your quote and are not part of the estimate above. Use \u201cSend my estimate\u201d below to share them with us.';
  // included
  $('incl').innerHTML=
   (dmOn?'<div><h3>Digital marketing</h3><ul class="chk" style="margin-top:10px">'+T.dmList.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>':'')+
@@ -566,7 +609,7 @@ function bindSeg(id,key,num){
   render()});
 }
 function init(){
- build();applyIndustry();
+ fromLink();build();$('ind').value=S.ind;applyIndustry();
  $('ind').addEventListener('change',function(){S.ind=this.value;applyIndustry();render()});
  bindSeg('mix','mix');bindSeg('tier','tier',true);bindSeg('goal','goal');
  $('hz').addEventListener('change',function(){S.hz=+this.value;render()});
@@ -579,6 +622,8 @@ function init(){
  $('pages').addEventListener('input',function(){var v=parseInt(this.value,10);S.pages=isNaN(v)||v<0?0:Math.min(v,30);render()});
  $('site').addEventListener('change',function(){S.site=this.value;render()});
  $('app').addEventListener('change',function(){S.app=this.checked;render()});
+ $('pmOpts').addEventListener('change',function(e){var k=e.target.getAttribute('data-pm');if(!k)return;S.pm[k]=e.target.checked;render()});
+ [['pmUnits',100000],['pmStage',1000]].forEach(function(p){$(p[0]).addEventListener('input',function(){var v=parseInt(this.value,10);S[p[0]]=isNaN(v)||v<0?0:Math.min(v,p[1]);render()})});
  $('useRec').addEventListener('click',function(){S.spend=IND[S.ind].spend[S.tier];S.spendTouched=false;$('spend').value=S.spend;render()});
  $('srcs').innerHTML='<b>Sources</b>'+SRC.map(function(s){return '<a href="'+s[1]+'" target="_blank" rel="noopener">'+s[0]+'</a>'}).join('');
  render();
@@ -588,13 +633,17 @@ window.DMM_CALC={payload:function(){
  var names={m:'meta',t:'tiktok',r:'reddit',q:'quora'};
  var plats=(ap.g?['google']:[]).concat(ap.social.map(function(k){return names[k]}));
  var rd=function(n){return Math.round(n)};
- return {schema:'dmm.calc.v1',
+ var pm=pmPicked();
+ // quoteRequest comes first so it is readable at the top of the "Full estimate JSON" field in HubSpot.
+ return {quoteRequest:pm.length?'Property management: '+pm.map(function(o){return o.name}).join(', ')+(S.pmUnits?'. Units managed: '+S.pmUnits:'')+(S.pm.staging&&S.pmStage?'. Units to stage a month: '+S.pmStage:''):undefined,
+  schema:'dmm.calc.v1',
   inputs:{industry:S.ind,industryName:I.name,servicesMix:S.mix,package:T.id,packageName:T.name,goal:S.goal,horizonMonths:S.hz,platforms:plats,monthlyAdSpend:S.spend,
    valuePerCustomer:S.ltv,closeRatePct:S.close,existingInquiries:S.exist,hourlyRate:S.rate,rampMonths:S.ramp,productsOrServices:S.pages,websiteStatus:S.site,customAppInterest:(S.tier===2&&S.app)},
   results:{setupFee:rd(R.setup),monthlyRetainer:rd(R.ret),monthlyAdSpendUsed:rd(R.spend),totalInvestment:rd(R.inv),estimatedReturn:rd(R.rev),estimatedRoiPct:rd(R.roi*100),
    paybackMonth:R.pay,leadsPerMonth:rd(R.leads),customersPerMonth:Math.round(R.cust*10)/10,aiConversationsPerMonth:rd(R.convs),
    scenarios:{conservative:{customers:Math.round(Lo.cust*10)/10,net:rd(Lo.net)},expected:{customers:Math.round(R.cust*10)/10,net:rd(R.net)},optimistic:{customers:Math.round(Hi.cust*10)/10,net:rd(Hi.net)}}},
-  addOns:{extraLandingPages:R.extraPages,newWebsite:S.site==='need',customApp:(S.tier===2&&S.app),extraAdPlatforms:plats.filter(function(p){return p==='tiktok'||p==='reddit'||p==='quora'})}};
+  addOns:{extraLandingPages:R.extraPages,newWebsite:S.site==='need',customApp:(S.tier===2&&S.app),extraAdPlatforms:plats.filter(function(p){return p==='tiktok'||p==='reddit'||p==='quora'}),
+   propertyManagement:pm.length?{selections:pm.map(function(o){return o.id}),unitsManaged:S.pmUnits||null,unitsToStagePerMonth:S.pm.staging&&S.pmStage?S.pmStage:null,pricing:'to be quoted',startedFrom:S.pmFrom||null}:null}};
 }};
 
 init();
