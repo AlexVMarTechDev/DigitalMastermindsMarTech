@@ -243,6 +243,30 @@ body{padding-top:0}
         </div>
         <label class="chkrow" id="appRow" hidden><input type="checkbox" id="app"> I'm interested in custom technology or app development for my business</label>
       </section>
+
+      <section class="panel" id="vizForm" aria-labelledby="h-viz" hidden>
+        <h2 id="h-viz">3. Treatment visualizer <span class="hint">optional add-on</span></h2>
+        <p class="note" style="margin-top:0">Your providers show clients a simulated before-and-after of their treatment during the consult, on a system set up for HIPAA under a signed BAA.</p>
+        <label class="chkrow"><input type="checkbox" id="viz"> Add the treatment visualizer</label>
+        <div id="vizOpts" hidden>
+          <label class="f">Clinic size</label>
+          <div class="seg c3" id="vizSize">
+            <button type="button" data-v="0" aria-pressed="false"><b>Small</b><span>100 previews a month</span></button>
+            <button type="button" data-v="1" aria-pressed="true"><b>Medium</b><span>1,000 previews a month</span></button>
+            <button type="button" data-v="2" aria-pressed="false"><b>Large</b><span>2,000 previews a month</span></button>
+          </div>
+          <label class="f">Branding</label>
+          <div class="seg c2" id="vizBrand">
+            <button type="button" data-v="dmm" aria-pressed="true"><b>DMM-branded</b><span>Ready to use with your name</span></button>
+            <button type="button" data-v="wl" aria-pressed="false"><b>White-label</b><span>Your logo, colors and web address</span></button>
+          </div>
+          <div class="row2" style="margin-top:12px">
+            <div><label class="f" for="vizTreat">Treatments to set up</label><input id="vizTreat" type="number" min="1" max="20" step="1"></div>
+            <div><label class="f" for="vizLoc">Locations</label><input id="vizLoc" type="number" min="1" max="50" step="1"></div>
+          </div>
+          <label class="chkrow"><input type="checkbox" id="vizRec"> Connect it to our patient records system <span class="hint">where the system allows it</span></label>
+        </div>
+      </section>
     </div>
 
     <div class="results">
@@ -263,6 +287,12 @@ body{padding-top:0}
         <h2>Paid search and paid social for your industry</h2>
         <div class="tw"><table id="bench"></table></div>
         <p class="note" id="benchNote"></p>
+      </section>
+
+      <section class="panel" id="vizPanel" hidden>
+        <h2>Treatment visualizer add-on</h2>
+        <div class="big" id="vizKpis"></div>
+        <p class="note" id="vizNote"></p>
       </section>
 
       <section class="panel" id="aiPanel">
@@ -404,8 +434,14 @@ var SRC=[
 ];
 
 /* ---------- STATE ---------- */
-var S={ind:'med-spas',mix:'bundle',tier:1,goal:'leads',hz:6,spend:0,ltv:0,close:0,exist:0,rate:25,ramp:2,spendTouched:false,plat:{g:true,m:true,t:false,r:false,q:false},pages:3,site:'have',app:false};
+var S={ind:'med-spas',mix:'bundle',tier:1,goal:'leads',hz:6,spend:0,ltv:0,close:0,exist:0,rate:25,ramp:2,spendTouched:false,plat:{g:true,m:true,t:false,r:false,q:false},pages:3,site:'have',app:false,viz:false,vizSize:1,vizBrand:'dmm',vizTreat:6,vizLoc:1,vizRec:false};
 var PAGE_FEE=750; // placeholder add-on price per extra landing page
+// Treatment visualizer add-on (med spas, health & wellness). Not scaled by industry.
+var VIZ={inds:['med-spas','health-wellness'],
+ plans:[{name:'Small',previews:100,dmm:249,wl:349},{name:'Medium',previews:1000,dmm:599,wl:799},{name:'Large',previews:2000,dmm:999,wl:1299}],
+ setupBase:2500,treatIncl:5,perTreat:300,wlSetup:1500,recSetup:1500,perLoc:250,
+ packSize:500,packPrice:199,
+ days:{kickoff:3,brand:2,brandWl:5,perTreat:1,rounds:3,roundDays:3,rec:5,golive:2,perLoc:.5}};
 var $=function(id){return document.getElementById(id)};
 var fm=function(n){return '$'+Math.round(n).toLocaleString('en-US')};
 var fn=function(n,d){return n.toLocaleString('en-US',{maximumFractionDigits:d==null?0:d})};
@@ -418,6 +454,13 @@ function activePlat(){
  var g=!!p.g;
  if(!g&&!social.length)g=true;
  return {g:g,social:social};
+}
+function vizCalc(){
+ if(!S.viz||VIZ.inds.indexOf(S.ind)<0)return null;
+ var P=VIZ.plans[S.vizSize],wl=S.vizBrand==='wl',D=VIZ.days;
+ var setup=VIZ.setupBase+Math.max(0,S.vizTreat-VIZ.treatIncl)*VIZ.perTreat+(wl?VIZ.wlSetup:0)+(S.vizRec?VIZ.recSetup:0)+Math.max(0,S.vizLoc-1)*VIZ.perLoc;
+ var days=D.kickoff+(wl?D.brandWl:D.brand)+S.vizTreat*D.perTreat+D.rounds*D.roundDays+(S.vizRec?D.rec:0)+D.golive+Math.max(0,S.vizLoc-1)*D.perLoc;
+ return {plan:P,wl:wl,setup:setup,monthly:wl?P.wl:P.dmm,days:days,weeks:Math.ceil(days/5*2)/2};
 }
 function model(sc){
  var I=IND[S.ind],T=TIERS[S.tier];
@@ -452,8 +495,9 @@ function model(sc){
  var nf=I.niche;
  var extraPages=dmOn?Math.max(0,S.pages-T.pages):0;
  var pageCost=extraPages*PAGE_FEE;
- var setup=((dmOn?T.dm.setup:0)+(aiOn?T.ai.setup:0))*nf+pageCost;
- var ret=((dmOn?T.dm.ret:0)+(aiOn?T.ai.ret:0))*nf;
+ var V=vizCalc();
+ var setup=((dmOn?T.dm.setup:0)+(aiOn?T.ai.setup:0))*nf+pageCost+(V?V.setup:0);
+ var ret=((dmOn?T.dm.ret:0)+(aiOn?T.ai.ret:0))*nf+(V?V.monthly:0);
  var H=S.hz;
  var rev=0,c=-setup,pay=null;
  for(var m=1;m<=24;m++){
@@ -552,6 +596,18 @@ function render(){
   var over=R.convs>T.allow?'<div class="alert">Your estimated volume is above this package\'s allowance. Overage is reviewed case by case, or you can move up a package.</div>':'';
   $('aiNote').innerHTML='Volume is leads from ads plus the inquiries you get today. Each conversation is modeled at about '+fn(AI.tokIn)+' input and '+fn(AI.tokOut)+' output tokens '+tag(false)+'. Agents can share a conversation, so shares add to more than 100%. Staff time saved is modeled at '+AI.minSaved+' minutes per conversation '+tag(false)+'. Faster first response is modeled as '+Math.round(AI.uplift*100)+'% more of your current inquiries becoming customers '+tag(false)+'.'+over;
  }
+ // treatment visualizer
+ var vOk=VIZ.inds.indexOf(S.ind)>=0;
+ $('vizForm').hidden=!vOk;$('vizOpts').hidden=!S.viz;
+ var V=vizCalc();$('vizPanel').hidden=!V;
+ if(V){
+  $('vizKpis').innerHTML=
+   '<div class="stat"><div class="n">'+fm(V.setup)+'</div><div class="l">One-time setup</div></div>'+
+   '<div class="stat"><div class="n">'+fm(V.monthly)+'<span style="font-size:14px;font-weight:500">/mo</span></div><div class="l">'+V.plan.name+' plan, '+(V.wl?'white-label':'DMM-branded')+'</div></div>'+
+   '<div class="stat"><div class="n">'+fn(V.plan.previews)+'</div><div class="l">Previews included each month</div></div>'+
+   '<div class="stat"><div class="n">~'+V.weeks+' wks</div><div class="l">Estimated time to go live</div></div>';
+  $('vizNote').innerHTML='Setup covers '+VIZ.treatIncl+' treatments; each extra treatment is '+fm(VIZ.perTreat)+'. It includes your BAA and consent setup, treatment tuning, up to '+VIZ.days.rounds+' review rounds with your injector, and staff training. Previews are saved for you to add to each patient\'s chart. Extra previews are '+fm(VIZ.packPrice)+' per pack of '+fn(VIZ.packSize)+'. Images are simulations, not promised results. These amounts are included in the setup and monthly figures above.<br><br><i>Delivery times are estimates. They assume your team returns each round of feedback, and anything else we need, within 2 business days. Late feedback moves the go-live date by the same amount. Extra review rounds are quoted separately.</i>';
+ }
  // included
  $('incl').innerHTML=
   (dmOn?'<div><h3>Digital marketing</h3><ul class="chk" style="margin-top:10px">'+T.dmList.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>':'')+
@@ -579,6 +635,12 @@ function init(){
  $('pages').addEventListener('input',function(){var v=parseInt(this.value,10);S.pages=isNaN(v)||v<0?0:Math.min(v,30);render()});
  $('site').addEventListener('change',function(){S.site=this.value;render()});
  $('app').addEventListener('change',function(){S.app=this.checked;render()});
+ $('viz').addEventListener('change',function(){S.viz=this.checked;render()});
+ $('vizRec').addEventListener('change',function(){S.vizRec=this.checked;render()});
+ bindSeg('vizSize','vizSize',true);bindSeg('vizBrand','vizBrand');
+ $('vizTreat').value=S.vizTreat;$('vizLoc').value=S.vizLoc;
+ $('vizTreat').addEventListener('input',function(){var v=parseInt(this.value,10);S.vizTreat=isNaN(v)||v<1?1:Math.min(v,20);render()});
+ $('vizLoc').addEventListener('input',function(){var v=parseInt(this.value,10);S.vizLoc=isNaN(v)||v<1?1:Math.min(v,50);render()});
  $('useRec').addEventListener('click',function(){S.spend=IND[S.ind].spend[S.tier];S.spendTouched=false;$('spend').value=S.spend;render()});
  $('srcs').innerHTML='<b>Sources</b>'+SRC.map(function(s){return '<a href="'+s[1]+'" target="_blank" rel="noopener">'+s[0]+'</a>'}).join('');
  render();
@@ -594,7 +656,8 @@ window.DMM_CALC={payload:function(){
   results:{setupFee:rd(R.setup),monthlyRetainer:rd(R.ret),monthlyAdSpendUsed:rd(R.spend),totalInvestment:rd(R.inv),estimatedReturn:rd(R.rev),estimatedRoiPct:rd(R.roi*100),
    paybackMonth:R.pay,leadsPerMonth:rd(R.leads),customersPerMonth:Math.round(R.cust*10)/10,aiConversationsPerMonth:rd(R.convs),
    scenarios:{conservative:{customers:Math.round(Lo.cust*10)/10,net:rd(Lo.net)},expected:{customers:Math.round(R.cust*10)/10,net:rd(R.net)},optimistic:{customers:Math.round(Hi.cust*10)/10,net:rd(Hi.net)}}},
-  addOns:{extraLandingPages:R.extraPages,newWebsite:S.site==='need',customApp:(S.tier===2&&S.app),extraAdPlatforms:plats.filter(function(p){return p==='tiktok'||p==='reddit'||p==='quora'})}};
+  addOns:{extraLandingPages:R.extraPages,newWebsite:S.site==='need',customApp:(S.tier===2&&S.app),extraAdPlatforms:plats.filter(function(p){return p==='tiktok'||p==='reddit'||p==='quora'}),
+   treatmentVisualizer:(function(){var V=vizCalc();return V?{plan:V.plan.name,branding:V.wl?'white-label':'dmm',treatments:S.vizTreat,locations:S.vizLoc,recordsConnection:S.vizRec,setupFee:V.setup,monthly:V.monthly,previewsPerMonth:V.plan.previews,estWeeks:V.weeks}:null})()}};
 }};
 
 init();
