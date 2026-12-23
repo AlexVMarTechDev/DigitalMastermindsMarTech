@@ -55,6 +55,8 @@ test('ranges match the calculator, with industry multipliers', () => {
   assert.deepEqual(rangesFor('foundation', 'med-spas'), { monthly: [800, 2300], setup: [1500, 4000], factor: 1 });
   assert.deepEqual(rangesFor('full', 'franchises').monthly, [4200, 9000]);
   assert.deepEqual(rangesFor('growth', 'health-wellness').setup, [2850, 6175]);
+  assert.deepEqual(rangesFor('foundation', 'real-estate'), { monthly: [875, 2375], setup: [1600, 4100], factor: 1 });
+  assert.deepEqual(rangesFor('growth', 'real-estate').monthly, [1800, 4300]);
 });
 
 test('pricing helpers normalize tags and page slugs', () => {

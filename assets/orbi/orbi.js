@@ -523,10 +523,12 @@
     box = el('div', { class: 'orbi-card' });
     if (c.type === 'estimate') {
       var t = cfg.tiers[c.tier], v = c.vertical || S.vertical || pageVertical, f = (cfg.niche && cfg.niche[v]) || 1;
+      var own = cfg.aiRates && cfg.aiRates[v] && cfg.aiRates[v][c.tier]; // industries with their own AI-agent prices
+      var priced = function (k) { return own ? [own[k], own[k] + t.dm[k]] : t[k]; };
       var adj = function (r) { return r.map(function (n) { return Math.round(n * f); }); };
       box.innerHTML = '<p class="orbi-k">Starting price point' + (v && cfg.verticals[v] && v !== 'other' ? ' · ' + esc(cfg.verticals[v]) : '') + '</p><h3>' + esc(t.name) + ' <span style="font-weight:500;color:#A9A1BE">· ' + esc(t.tagline) + '</span></h3>' +
-        '<p class="orbi-price">' + range(adj(t.monthly)) + ' <small>/ month</small></p>' +
-        '<p style="margin:0;font-size:13.5px;color:#D9D4E3">AI agents only at the low end, with digital marketing at the high end. One-time setup ' + range(adj(t.setup)) + '. Up to ' + t.conversations.toLocaleString('en-US') + ' agent conversations a month.</p>' +
+        '<p class="orbi-price">' + range(adj(priced('monthly'))) + ' <small>/ month</small></p>' +
+        '<p style="margin:0;font-size:13.5px;color:#D9D4E3">AI agents only at the low end, with digital marketing at the high end. One-time setup ' + range(adj(priced('setup'))) + '. Up to ' + t.conversations.toLocaleString('en-US') + ' agent conversations a month.</p>' +
         '<ul>' + t.includes.slice(0, 4).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
         '<p class="orbi-fine">Starting points, not a quote. Your plan is tailored to your needs after your DMM Diagnosis. Ad spend is separate.</p>';
       var act = el('div', { class: 'orbi-actions' });

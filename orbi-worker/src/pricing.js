@@ -69,12 +69,22 @@ export const TIER_IDS = Object.keys(TIERS);
 // Industry multipliers from the calculator (IND[...].niche). Unlisted industries are 1.0.
 export const NICHE = { 'health-wellness': 0.95, 'law-firms': 1.1, franchises: 1.2 };
 
+// Industries with their own AI-agent prices (the calculator's IND[...].ai). These replace TIERS[...].ai.
+export const AI_RATES = {
+  'real-estate': {
+    foundation: { setup: 1600, monthly: 875 },
+    growth: { setup: 3000, monthly: 1800 },
+    full: { setup: 5000, monthly: 3500 },
+  },
+};
+
 // Ranges for one tier, adjusted for the visitor's industry when known.
 export function rangesFor(tierId, vertical) {
   const t = TIERS[tierId];
   const f = NICHE[vertical] || 1;
-  const adj = (r) => r.map((n) => Math.round(n * f));
-  return { monthly: adj(t.monthly), setup: adj(t.setup), factor: f };
+  const ai = AI_RATES[vertical]?.[tierId] || t.ai;
+  const range = (k) => [ai[k], ai[k] + t.dm[k]].map((n) => Math.round(n * f));
+  return { monthly: range('monthly'), setup: range('setup'), factor: f };
 }
 
 // HubSpot `dmm_vertical` enumeration values (checked against the portal).
@@ -133,5 +143,5 @@ export function pricingTable() {
   return TIER_IDS.map((id) => {
     const t = TIERS[id];
     return `- ${t.name} (tag id "${id}"): starting at ${formatRange(t.monthly)} per month (AI agents only at the low end, AI agents plus digital marketing at the high end), plus a one-time setup fee of ${formatRange(t.setup)}. Up to ${t.conversations.toLocaleString('en-US')} agent conversations a month. Diagnosis depth: ${t.diagnosis}. Includes: ${t.includes.join('; ')}.`;
-  }).join('\n') + `\nIndustry adjustments (applied to every figure above, as in the calculator): Health & Wellness x0.95, Law Firms x1.1, Franchises & Multi-Locations x1.2, all other industries x1.0. Example: Growth for a franchise starts at ${formatRange(rangesFor('growth', 'franchises').monthly)} per month.`;
+  }).join('\n') + `\nIndustry adjustments (applied to every figure above, as in the calculator): Health & Wellness x0.95, Law Firms x1.1, Franchises & Multi-Locations x1.2, all other industries x1.0. Example: Growth for a franchise starts at ${formatRange(rangesFor('growth', 'franchises').monthly)} per month.\nReal Estate & Property Management has its own Foundation price: starting at ${formatRange(rangesFor('foundation', 'real-estate').monthly)} per month plus a one-time setup fee of ${formatRange(rangesFor('foundation', 'real-estate').setup)}. Its Growth and Full Journey prices match the table. Virtual staging with a video tour is separate, at $225 per unit.`;
 }

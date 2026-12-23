@@ -3,7 +3,7 @@
 import { streamChat } from './chat.js';
 import { synthesize, voiceProviders } from './tts.js';
 import { submitLead } from './lead.js';
-import { NICHE, TIERS, VERTICALS, normalizeTier, normalizeVertical } from './pricing.js';
+import { AI_RATES, NICHE, TIERS, VERTICALS, normalizeTier, normalizeVertical } from './pricing.js';
 import { allow, clientIp, issueSession, verifySession, verifyTurnstile } from './security.js';
 import { BadRequest, cleanLead, cleanMessages } from './validate.js';
 import { logEvent, logSession, logTurn, markLead, purgeOld } from './store.js';
@@ -69,6 +69,7 @@ async function route(request, env, ctx) {
       bookingUrl: env.BOOKING_URL || BOOKING_URL,
       tiers: TIERS,
       niche: NICHE,
+      aiRates: AI_RATES,
       verticals: VERTICALS,
     }, 200, { 'Cache-Control': 'public, max-age=300' });
   }
