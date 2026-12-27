@@ -245,8 +245,15 @@ body{padding-top:0}
         <label class="chkrow" id="appRow" hidden><input type="checkbox" id="app"> I'm interested in custom technology or app development for my business</label>
       </section>
 
+      <section class="panel" id="appsForm" aria-labelledby="h-apps" tabindex="-1">
+        <h2 id="h-apps">3. Custom apps <span class="hint">optional</span></h2>
+        <p class="note" style="margin-top:0">Choose any app you’d like quoted. App prices depend on your size and branding, so they are not part of the estimate on this page. <a href="/custom-software">See the apps</a></p>
+        <div id="appOpts"></div>
+        <div id="appModeRow" style="margin-top:12px" hidden><label class="f" for="appMode">How would you like it?</label><select id="appMode"><option value="bundle">With the package I’m estimating</option><option value="alone">Just the app</option><option value="unsure">Not sure yet</option></select></div>
+      </section>
+
       <section class="panel" id="pmForm" aria-labelledby="h-pm" tabindex="-1" hidden>
-        <h2 id="h-pm">3. Property management <span class="hint">optional</span></h2>
+        <h2 id="h-pm">4. Property management <span class="hint">optional</span></h2>
         <p class="note" style="margin-top:0">Turn on what you’d like help with. Agents and templates are part of the AI agent price of the package that covers them. Staging is priced per unit, and add-ons have their own price.</p>
         <div id="pmOpts"></div>
         <div class="row2" style="margin-top:12px">
@@ -274,6 +281,12 @@ body{padding-top:0}
         <h2>Paid search and paid social for your industry</h2>
         <div class="tw"><table id="bench"></table></div>
         <p class="note" id="benchNote"></p>
+      </section>
+
+      <section class="panel" id="appsPanel" aria-live="polite" hidden>
+        <h2>Your custom apps</h2>
+        <ul class="chk" id="appsList"></ul>
+        <p class="note" id="appsNote"></p>
       </section>
 
       <section class="panel" id="pmPanel" aria-live="polite" hidden>
@@ -436,7 +449,13 @@ var SRC=[
 ];
 
 /* ---------- STATE ---------- */
-var S={ind:'med-spas',mix:'bundle',tier:1,goal:'leads',hz:6,spend:0,ltv:0,close:0,exist:0,rate:25,ramp:2,spendTouched:false,plat:{g:true,m:true,t:false,r:false,q:false},pages:3,site:'have',app:false,pm:{},pmUnits:0,pmStage:0,pmFrom:''};
+var S={ind:'med-spas',mix:'bundle',tier:1,goal:'leads',hz:6,spend:0,ltv:0,close:0,exist:0,rate:25,ramp:2,spendTouched:false,plat:{g:true,m:true,t:false,r:false,q:false},pages:3,site:'have',app:false,pm:{},pmUnits:0,pmStage:0,pmFrom:'',apps:{},appMode:'bundle'};
+var APPS=[
+ {id:'visualizer',name:'Hermi Visualizer',sub:'Treatment previews in the consult, for MedSpas and wellness clinics. In development'},
+ {id:'home-visualizer',name:'Hermi Home Visualizer',sub:'Room staging with a style survey and shopping list, for stagers, designers, architects and agents. In development'},
+ {id:'3d-walkthrough',name:'Hermi 3D Walkthrough',sub:'Plans or photos turned into a 3D space and video tour. Planned next'}];
+function appsPicked(){return APPS.filter(function(a){return S.apps[a.id]})}
+var APP_MODE={bundle:'with a package',alone:'just the app',unsure:'not sure yet'};
 var PAGE_FEE=750; // placeholder add-on price per extra landing page
 // Property management options (real-estate only). Agents and templates are part of the AI-agent price of their
 // package (tier = the first package that covers them); staging is charged per unit.
@@ -521,6 +540,7 @@ function build(){
  var s=$('ind');s.innerHTML=Object.keys(IND).map(function(k){return '<option value="'+k+'">'+IND[k].name+'</option>'}).join('');
  $('plats').innerHTML=['g','m','t','r','q'].map(function(k){var P=PLAT[k];return '<label class="plat" data-k="'+k+'"><input type="checkbox" data-k="'+k+'"'+(S.plat[k]?' checked':'')+'><div><b>'+P.name+'</b><span>'+P.role+(k==='t'||k==='r'||k==='q'?' · placeholder data':'')+'</span></div></label>'}).join('');
  $('tier').innerHTML=TIERS.map(function(t,i){return '<button type="button" data-v="'+i+'" aria-pressed="'+(i==S.tier)+'"><b>'+t.name+'</b><span>'+t.sub+'</span></button>'}).join('');
+ $('appOpts').innerHTML=APPS.map(function(o){return '<label class="chkrow pm-opt"><input type="checkbox" data-app="'+o.id+'"'+(S.apps[o.id]?' checked':'')+'> <span><b>'+o.name+'</b><span>'+o.sub+'</span></span></label>'}).join('');
  var grp='';
  $('pmOpts').innerHTML=PM.opts.map(function(o){var h=o.group!==grp?'<h3 style="margin-top:16px">'+(grp=o.group)+'</h3>':'';return h+'<label class="chkrow pm-opt"><input type="checkbox" data-pm="'+o.id+'"'+(S.pm[o.id]?' checked':'')+'> <span><b>'+o.name+'</b><span>'+o.sub+'</span></span></label>'}).join('');
 }
@@ -529,6 +549,7 @@ function fromLink(){
  var q;try{q=new URLSearchParams(location.search)}catch(e){return}
  var i=q.get('industry'),a=q.get('add');
  if(i&&Object.prototype.hasOwnProperty.call(IND,i))S.ind=i;
+ APPS.forEach(function(o){if(o.id===a)S.apps[a]=true});
  if(S.ind!==PM.ind||(a!=='property-management'&&a!=='staging'))return;
  S.pmFrom='Real Estate & Property Management page';
  S.pm[a==='staging'?'staging':'rental-inquiry']=true;
@@ -610,6 +631,11 @@ function render(){
   var over=R.convs>T.allow?'<div class="alert">Your estimated volume is above this package\'s allowance. Overage is reviewed case by case, or you can move up a package.</div>':'';
   $('aiNote').innerHTML='Volume is leads from ads plus the inquiries you get today. Each conversation is modeled at about '+fn(AI.tokIn)+' input and '+fn(AI.tokOut)+' output tokens '+tag(false)+'. Agents can share a conversation, so shares add to more than 100%. Staff time saved is modeled at '+AI.minSaved+' minutes per conversation '+tag(false)+'. Faster first response is modeled as '+Math.round(AI.uplift*100)+'% more of your current inquiries becoming customers '+tag(false)+'.'+over;
  }
+ // custom apps
+ var ap=appsPicked();
+ $('appModeRow').hidden=$('appsPanel').hidden=!ap.length;
+ $('appsList').innerHTML=ap.map(function(o){return '<li>'+o.name+'</li>'}).join('');
+ $('appsNote').textContent=(S.appMode==='alone'?'You asked for just the app, so the package figures above are only for comparison. ':'')+'Apps are quoted separately and are not counted in the figures above. Use \u201cSend my estimate\u201d below and we\u2019ll reply with a quote.';
  // property management
  var pm=pmPicked();
  $('pmForm').hidden=S.ind!==PM.ind;$('pmStageRow').hidden=!S.pm.staging;$('pmPanel').hidden=!pm.length;
@@ -642,6 +668,8 @@ function init(){
  $('pages').addEventListener('input',function(){var v=parseInt(this.value,10);S.pages=isNaN(v)||v<0?0:Math.min(v,30);render()});
  $('site').addEventListener('change',function(){S.site=this.value;render()});
  $('app').addEventListener('change',function(){S.app=this.checked;render()});
+ $('appOpts').addEventListener('change',function(e){var k=e.target.getAttribute('data-app');if(!k)return;S.apps[k]=e.target.checked;render()});
+ $('appMode').addEventListener('change',function(){S.appMode=this.value;render()});
  $('pmOpts').addEventListener('change',function(e){var k=e.target.getAttribute('data-pm');if(!k)return;S.pm[k]=e.target.checked;render()});
  [['pmUnits',100000],['pmStage',1000]].forEach(function(p){$(p[0]).addEventListener('input',function(){var v=parseInt(this.value,10);S[p[0]]=isNaN(v)||v<0?0:Math.min(v,p[1]);render()})});
  $('useRec').addEventListener('click',function(){S.spend=IND[S.ind].spend[S.tier];S.spendTouched=false;$('spend').value=S.spend;render()});
@@ -655,14 +683,15 @@ window.DMM_CALC={payload:function(){
  var rd=function(n){return Math.round(n)};
  var pm=pmPicked(),A=S.mix!=='dm'?aiFee():null;
  // quoteRequest comes first so it is readable at the top of the "Full estimate JSON" field in HubSpot.
- return {quoteRequest:pm.length?'Real estate and property management: '+pm.map(function(o){return o.name+(o.addon?(A&&addOn(o.id)?' (add-on, '+fm(addOn(o.id).ret)+'/mo + '+fm(addOn(o.id).setup)+' setup)':' (add-on, not in the estimate)'):'')}).join(', ')+(S.pmUnits?'. Units managed: '+S.pmUnits:'')+(S.pm.staging&&S.pmStage?'. Units to stage a month: '+S.pmStage:''):undefined,
+ var aq=appsPicked(),aqText=aq.length?'Custom apps ('+APP_MODE[S.appMode]+'): '+aq.map(function(o){return o.name}).join(', '):'';
+ return {quoteRequest:(aqText+(aqText&&pm.length?'. ':'')+(pm.length?'Real estate and property management: '+pm.map(function(o){return o.name+(o.addon?(A&&addOn(o.id)?' (add-on, '+fm(addOn(o.id).ret)+'/mo + '+fm(addOn(o.id).setup)+' setup)':' (add-on, not in the estimate)'):'')}).join(', ')+(S.pmUnits?'. Units managed: '+S.pmUnits:'')+(S.pm.staging&&S.pmStage?'. Units to stage a month: '+S.pmStage:''):''))||undefined,
   schema:'dmm.calc.v1',
   inputs:{industry:S.ind,industryName:I.name,servicesMix:S.mix,package:T.id,packageName:T.name,goal:S.goal,horizonMonths:S.hz,platforms:plats,monthlyAdSpend:S.spend,
-   valuePerCustomer:S.ltv,closeRatePct:S.close,existingInquiries:S.exist,hourlyRate:S.rate,rampMonths:S.ramp,productsOrServices:S.pages,websiteStatus:S.site,customAppInterest:(S.tier===2&&S.app)},
+   valuePerCustomer:S.ltv,closeRatePct:S.close,existingInquiries:S.exist,hourlyRate:S.rate,rampMonths:S.ramp,productsOrServices:S.pages,websiteStatus:S.site,customAppInterest:(S.tier===2&&S.app)||aq.length>0},
   results:{setupFee:rd(R.setup),monthlyRetainer:rd(R.ret),monthlyAdSpendUsed:rd(R.spend),totalInvestment:rd(R.inv),estimatedReturn:rd(R.rev),estimatedRoiPct:rd(R.roi*100),
    paybackMonth:R.pay,leadsPerMonth:rd(R.leads),customersPerMonth:Math.round(R.cust*10)/10,aiConversationsPerMonth:rd(R.convs),
    scenarios:{conservative:{customers:Math.round(Lo.cust*10)/10,net:rd(Lo.net)},expected:{customers:Math.round(R.cust*10)/10,net:rd(R.net)},optimistic:{customers:Math.round(Hi.cust*10)/10,net:rd(Hi.net)}}},
-  addOns:{extraLandingPages:R.extraPages,newWebsite:S.site==='need',customApp:(S.tier===2&&S.app),extraAdPlatforms:plats.filter(function(p){return p==='tiktok'||p==='reddit'||p==='quora'}),
+  addOns:{extraLandingPages:R.extraPages,newWebsite:S.site==='need',customApp:(S.tier===2&&S.app),apps:aq.map(function(o){return o.id}),appsWanted:aq.length?S.appMode:null,extraAdPlatforms:plats.filter(function(p){return p==='tiktok'||p==='reddit'||p==='quora'}),
    propertyManagement:pm.length?{selections:pm.map(function(o){return o.id}),unitsManaged:S.pmUnits||null,unitsToStagePerMonth:S.pm.staging&&S.pmStage?S.pmStage:null,aiAgentSetup:A?A.setup:null,aiAgentMonthly:A?A.ret:null,stagingMonthly:stageCost(),addOns:pm.filter(function(o){return o.addon&&A&&addOn(o.id)}).map(function(o){var a=addOn(o.id);return {id:o.id,setup:a.setup,monthly:a.ret,minutesIncluded:a.min}}),needsHigherPackage:pm.filter(function(o){return Math.max(o.tier||0,o.needs||0)>S.tier}).map(function(o){return o.id}),startedFrom:S.pmFrom||null}:null}};
 }};
 
