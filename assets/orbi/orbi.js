@@ -1,7 +1,7 @@
 /* Hermi: the Digital Masterminds site assistant (chat + optional voice).
    - Loads after the page has finished loading, then waits for the browser to be idle.
    - Talks to the Hermi Worker at /api/orbi (override with window.ORBI_API).
-   - Text-only by default. Voice starts only when the visitor taps the speaker button.
+   - Text-only by default. Voice starts only when the visitor taps "Talk with me".
    - Respects prefers-reduced-motion. No cookies; the conversation lives in sessionStorage
      for this tab so it follows the visitor across pages. */
 (function () {
@@ -10,7 +10,7 @@
   window.__orbi = true;
 
   var API = (window.ORBI_API || '/api/orbi').replace(/\/$/, '');
-  var CSS_URL = '/assets/orbi/orbi.css?v=2';
+  var CSS_URL = '/assets/orbi/orbi.css?v=3';
   var CALC_URL = '/customer-calculator';
   var STORE = 'orbi_state_v1';
   var SESSION_KEY = 'orbi_session_v1';
@@ -288,8 +288,8 @@
     if (!S.voice) stopVoice();
     if (voiceBtn) {
       voiceBtn.setAttribute('aria-pressed', String(S.voice));
-      voiceBtn.setAttribute('aria-label', S.voice ? 'Turn Hermi\'s voice off' : 'Turn Hermi\'s voice on');
-      voiceBtn.innerHTML = S.voice ? ICON.on : ICON.off;
+      voiceBtn.setAttribute('aria-label', S.voice ? 'Voice is on. Turn Hermi\'s voice off' : 'Talk with me: turn Hermi\'s voice on');
+      voiceBtn.innerHTML = S.voice ? ICON.on + 'Voice is on · tap to mute' : ICON.on + 'Talk with me';
     }
   }
   // Feed finished sentences to the voice as the reply streams in.
@@ -479,7 +479,6 @@
 
   /* ---------------- rendering ---------------- */
   var ICON = {
-    off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>',
     on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
     expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
     shrink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>',
@@ -526,9 +525,9 @@
       var own = cfg.aiRates && cfg.aiRates[v] && cfg.aiRates[v][c.tier]; // industries with their own AI-agent prices
       var priced = function (k) { return own ? [own[k], own[k] + t.dm[k]] : t[k]; };
       var adj = function (r) { return r.map(function (n) { return Math.round(n * f); }); };
-      box.innerHTML = '<p class="orbi-k">Starting price point' + (v && cfg.verticals[v] && v !== 'other' ? ' · ' + esc(cfg.verticals[v]) : '') + '</p><h3>' + esc(t.name) + ' <span style="font-weight:500;color:#A9A1BE">· ' + esc(t.tagline) + '</span></h3>' +
+      box.innerHTML = '<p class="orbi-k">Starting price point' + (v && cfg.verticals[v] && v !== 'other' ? ' · ' + esc(cfg.verticals[v]) : '') + '</p><h3>' + esc(t.name) + ' <span style="font-weight:500;color:#544C68">· ' + esc(t.tagline) + '</span></h3>' +
         '<p class="orbi-price">' + range(adj(priced('monthly'))) + ' <small>/ month</small></p>' +
-        '<p style="margin:0;font-size:13.5px;color:#D9D4E3">AI agents only at the low end, with digital marketing at the high end. One-time setup ' + range(adj(priced('setup'))) + '. Up to ' + t.conversations.toLocaleString('en-US') + ' agent conversations a month.</p>' +
+        '<p style="margin:0;font-size:13.5px;color:#3B3450">AI agents only at the low end, with digital marketing at the high end. One-time setup ' + range(adj(priced('setup'))) + '. Up to ' + t.conversations.toLocaleString('en-US') + ' agent conversations a month.</p>' +
         '<ul>' + ((own && own.includes) || t.includes).slice(0, 4).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
         '<p class="orbi-fine">Starting points, not a quote. Your plan is tailored to your needs after your DMM Diagnosis. Ad spend is separate.</p>';
       var act = el('div', { class: 'orbi-actions' });
@@ -620,9 +619,9 @@
     panel.innerHTML =
       '<div class="orbi-head"><div class="orbi-head-av"></div><div class="orbi-title"><p class="orbi-name">Hermi</p><p class="orbi-status">Digital Masterminds AI guide</p></div>' +
       '<div class="orbi-tools">' +
-      (cfg.voice ? '<button type="button" class="orbi-icon orbi-voice" aria-pressed="false"></button>' : '') +
       '<button type="button" class="orbi-icon orbi-expand" aria-label="Expand chat">' + ICON.expand + '</button>' +
-      '<button type="button" class="orbi-icon orbi-close" aria-label="Close chat">' + ICON.close + '</button></div></div>' +
+      '<button type="button" class="orbi-icon orbi-close" aria-label="Close chat">' + ICON.close + '</button></div>' +
+      (cfg.voice ? '<button type="button" class="orbi-btn orbi-voice" aria-pressed="false"></button>' : '') + '</div>' +
       '<div class="orbi-stage"></div>' +
       '<div class="orbi-log" role="log" aria-live="polite" aria-relevant="additions"></div>' +
       '<div class="orbi-ts" hidden></div>' +
@@ -645,9 +644,7 @@
     panel.querySelector('.orbi-expand').addEventListener('click', function () { setExpanded(!S.expanded); track('expand'); });
     if (voiceBtn) voiceBtn.addEventListener('click', function () {
       setVoice(!S.voice); track(S.voice ? 'voice_on' : 'voice_off');
-      if (S.voice && !busy) { // read the latest reply aloud so the visitor hears Hermi straight away
-        for (var i = S.messages.length - 1; i >= 0; i--) { var m = S.messages[i]; if (m.role === 'assistant' && m.content && !m.err) { speak(m.content); break; } }
-      }
+      if (S.voice && !busy) speakLatest();
     });
     panel.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); var t = input.value; input.value = ''; autosize(); send(t); });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); panel.querySelector('form').requestSubmit ? panel.querySelector('form').requestSubmit() : panel.querySelector('.orbi-send').click(); } });
@@ -663,6 +660,17 @@
     else scheduleNudge();
   }
 
+  // Read the latest reply aloud so the visitor hears Hermi straight away.
+  function speakLatest() {
+    for (var i = S.messages.length - 1; i >= 0; i--) { var m = S.messages[i]; if (m.role === 'assistant' && m.content && !m.err) { speak(m.content); break; } }
+  }
+  // "Talk with me" in the pop-up: open the chat with the voice already on.
+  function openTalking() {
+    var fresh = !S.messages.length;
+    setVoice(true); track('voice_on');
+    open(true); // a first greeting speaks itself
+    if (!fresh) speakLatest();
+  }
   function autosize() { input.style.height = 'auto'; input.style.height = Math.min(120, input.scrollHeight) + 'px'; }
   function setExpanded(on) {
     S.expanded = !!on; save();
@@ -708,7 +716,16 @@
       var x = el('button', { type: 'button', class: 'orbi-nudge-x', 'aria-label': 'Dismiss' }, '&times;');
       b.addEventListener('click', function () { open(true); });
       x.addEventListener('click', function () { n.remove(); S.nudged = true; save(); });
-      n.appendChild(b); n.appendChild(x);
+      var acts = el('div', { class: 'orbi-nudge-acts' });
+      var chat = el('button', { type: 'button', class: 'orbi-btn ghost' }, 'Chat with me');
+      chat.addEventListener('click', function () { open(true); });
+      acts.appendChild(chat);
+      if (cfg.voice) {
+        var talk = el('button', { type: 'button', class: 'orbi-btn orbi-nudge-talk' }, ICON.on + 'Talk with me');
+        talk.addEventListener('click', openTalking);
+        acts.appendChild(talk);
+      }
+      n.appendChild(b); n.appendChild(acts); n.appendChild(x);
       root.appendChild(n);
       wave();
     }, auto ? 7000 : 5000);

@@ -41,7 +41,7 @@ Claude adds short tags to its replies. The widget acts on them and strips them b
 
 ### Avatar states
 
-Idle (slow orbit, wing flutter, blinking), listening (visitor typing), thinking (orbit speeds up), talking (mouth moves), pointing and waving. The mouth has six shapes. With voice on they follow ElevenLabs character timing, falling back to audio loudness; with voice off they follow the text as it streams. With `prefers-reduced-motion`, Hermi stays still. Voice is off until the visitor taps the speaker button.
+Idle (slow orbit, wing flutter, blinking), listening (visitor typing), thinking (orbit speeds up), talking (mouth moves), pointing and waving. The mouth has six shapes. With voice on they follow ElevenLabs character timing, falling back to audio loudness; with voice off they follow the text as it streams. With `prefers-reduced-motion`, Hermi stays still. Voice is off until the visitor taps "Talk with me".
 
 ## Setup
 
