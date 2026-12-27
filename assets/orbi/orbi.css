@@ -52,7 +52,12 @@
 .orbi-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--o-soft)}
 .orbi-icon:hover{background:rgba(139,92,246,.16);color:var(--o-text)}
 .orbi-icon svg{width:20px;height:20px}
-.orbi-voice{flex:1 0 100%;min-height:44px}
+.orbi-talk{flex:1 0 100%;display:flex;gap:8px}
+.orbi-voice{flex:1;min-height:44px}
+#orbi-root .orbi-voice.is-listening{border-color:#0E9F6E;color:#065F46!important;box-shadow:0 0 0 4px rgba(14,159,110,.18)}
+.orbi-mic-ask p{margin:6px 0 0;font-size:13.5px;color:#3B3450}
+.orbi-mic-ask a{color:#5B21B6}
+.orbi-mic-ask .orbi-btn svg{width:18px;height:18px}
 .orbi-voice svg,.orbi-nudge-talk svg{width:18px;height:18px;flex:0 0 18px}
 #orbi-root .orbi-voice[aria-pressed="true"]{background:rgba(255,255,255,.75);border-color:var(--o-violet);color:#4C1D95!important}
 
@@ -127,6 +132,7 @@
   .orbi-av .o-float{animation:orbiFloat 4.5s ease-in-out infinite;transform-box:view-box;transform-origin:50% 50%}
   .orbi-av .o-wing-l{animation:orbiFlapL var(--o-flap,2.6s) ease-in-out infinite}
   .orbi-av .o-wing-r{animation:orbiFlapR var(--o-flap,2.6s) ease-in-out infinite}
+  .orbi-voice.is-listening svg{animation:orbiDot 1.4s infinite}
   .orbi-av[data-state="thinking"]{--o-flap:1s}
   .orbi-av[data-state="talking"]{--o-flap:1.8s}
   .orbi-av[data-state="listening"] .o-float{animation-duration:3s}

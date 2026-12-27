@@ -1,7 +1,8 @@
-/* Hermi: the Digital Masterminds site assistant (chat + optional voice).
+/* Hermi: the Digital Masterminds site assistant (chat + optional spoken conversation).
    - Loads after the page has finished loading, then waits for the browser to be idle.
    - Talks to the Hermi Worker at /api/orbi (override with window.ORBI_API).
-   - Text-only by default. Voice starts only when the visitor taps "Talk with me".
+   - Text-only by default. Voice starts only when the visitor taps "Talk with me",
+     and the microphone only after they also tap "Start talking".
    - Respects prefers-reduced-motion. No cookies; the conversation lives in sessionStorage
      for this tab so it follows the visitor across pages. */
 (function () {
@@ -10,7 +11,7 @@
   window.__orbi = true;
 
   var API = (window.ORBI_API || '/api/orbi').replace(/\/$/, '');
-  var CSS_URL = '/assets/orbi/orbi.css?v=3';
+  var CSS_URL = '/assets/orbi/orbi.css?v=4';
   var CALC_URL = '/customer-calculator';
   var STORE = 'orbi_state_v1';
   var SESSION_KEY = 'orbi_session_v1';
@@ -31,7 +32,7 @@
   ];
 
   var GREET_NAME = { 'med-spas': 'MedSpa', architects: 'architecture and interior design', construction: 'construction and home services', franchises: 'multi-location', cpas: 'CPA firm', 'law-firms': 'law firm', 'real-estate': 'real estate', 'health-wellness': 'health and wellness' };
-  var cfg = null, root, panel, log, input, sendBtn, voiceBtn, tsBox;
+  var cfg = null, root, panel, log, input, sendBtn, voiceBtn, endBtn, tsBox;
   var avatars = [];
   var busy = false;
   var S = load() || { messages: [], vertical: null, tier: null, leadSubmitted: false, open: false, expanded: false, nudged: false, voice: false, lead: null, wantsCall: false };
@@ -254,8 +255,8 @@
   }
   function playQueue() {
     var item = speechQ.shift();
-    if (!item) { playing = false; lip = null; if (!busy) setState('idle'); return; }
-    playing = true;
+    if (!item) { playing = false; lip = null; if (!busy) { setState('idle'); listenNext(); } return; }
+    playing = true; paintVoice();
     item.p.then(function (data) {
       if (item.gen !== voiceGen) return playQueue();
       var bin = atob(data.audio), buf = new Uint8Array(bin.length);
@@ -285,13 +286,136 @@
   }
   function setVoice(on) {
     S.voice = !!on && audioReady(); save();
-    if (!S.voice) stopVoice();
-    if (voiceBtn) {
-      voiceBtn.setAttribute('aria-pressed', String(S.voice));
-      voiceBtn.setAttribute('aria-label', S.voice ? 'Voice is on. Turn Hermi\'s voice off' : 'Talk with me: turn Hermi\'s voice on');
-      voiceBtn.innerHTML = S.voice ? ICON.on + 'Voice is on · tap to mute' : ICON.on + 'Talk with me';
-    }
+    if (!S.voice) { stopVoice(); endTalk(); }
+    paintVoice();
   }
+
+  /* ---------------- listening ---------------- */
+  // talk: 'off' | 'listening' | 'hearing' (speech being turned into text) | 'paused' | 'waiting' (Hermi's turn)
+  var talk = 'off', rec = null, micStream = null, micGen = 0, empties = 0;
+  function canListen() { return !!(cfg.listen && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
+  function paintVoice() {
+    if (!voiceBtn) return;
+    var on = S.voice, live = talk !== 'off', label, icon = ICON.on;
+    if (!on) label = 'Talk with me';
+    else if (!live) label = 'Voice is on · tap to mute';
+    else if (talk === 'listening') { label = 'Listening… tap when done'; icon = ICON.mic; }
+    else if (talk === 'paused') { label = 'Tap to speak'; icon = ICON.mic; }
+    else if (playing) label = 'Hermi is speaking · tap to reply';
+    else label = 'One moment…';
+    voiceBtn.innerHTML = icon + '<span>' + label + '</span>';
+    voiceBtn.setAttribute('aria-pressed', String(on));
+    voiceBtn.classList.toggle('is-listening', talk === 'listening');
+    endBtn.hidden = !live;
+  }
+  function setTalk(t) { talk = t; paintVoice(); }
+  function audioMode(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} }
+  function releaseMic() {
+    if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); });
+    micStream = null;
+    audioMode('playback');
+  }
+  // Drop the current recording without sending it.
+  function cancelMic() {
+    micGen++;
+    if (rec) { rec.stopMeter(); try { rec.mr.stop(); } catch (e) {} rec = null; }
+    releaseMic();
+  }
+  function endTalk() { cancelMic(); empties = 0; setTalk('off'); if (avState === 'listening') setState('idle'); }
+  function pauseTalk() { cancelMic(); setTalk('paused'); if (avState === 'listening') setState('idle'); }
+  function listenNext() { if (talk === 'waiting' && document.hidden && !busy && !playing) pauseTalk(); else if (talk === 'waiting' && S.voice && S.open && !busy && !playing) listen(); else paintVoice(); }
+
+  function listen() {
+    if (busy) return;
+    stopVoice(); cancelMic();
+    var gen = micGen;
+    setTalk('waiting');
+    audioMode('play-and-record');
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (stream) {
+      if (gen !== micGen || !S.voice) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      micStream = stream;
+      if (actx.state === 'suspended') actx.resume();
+      var type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
+      var mr = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 32000 } : {});
+      var chunks = [], heard = false;
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.onstop = function () {
+        if (gen !== micGen) return; // cancelled: the audio is discarded
+        rec = null; releaseMic();
+        hear(new Blob(chunks, { type: (mr.mimeType || type || 'audio/webm').split(';')[0] }), gen);
+      };
+      // End of turn: 1.3 s of quiet after speech. Gives up after 12 s with no speech; 45 s at most.
+      var src = actx.createMediaStreamSource(stream), an = actx.createAnalyser(), data = new Uint8Array(1024);
+      an.fftSize = 1024; src.connect(an);
+      var t0 = Date.now(), quiet = t0, floor = 0.01, loud = 0;
+      var meter = setInterval(function () {
+        an.getByteTimeDomainData(data);
+        var sum = 0; for (var i = 0; i < data.length; i++) { var v = (data[i] - 128) / 128; sum += v * v; }
+        var rms = Math.sqrt(sum / data.length), now = Date.now();
+        if (rms > Math.max(0.018, floor * 2.5)) { quiet = now; if (++loud >= 3) heard = true; }
+        else { loud = 0; floor = Math.min(0.05, floor * 0.95 + rms * 0.05); }
+        if (now - t0 > 45000 || (heard && now - quiet > 1300)) finish();
+        else if (!heard && now - t0 > 12000) pauseTalk();
+      }, 60);
+      function stopMeter() { clearInterval(meter); try { src.disconnect(); } catch (e) {} }
+      function finish() { stopMeter(); if (mr.state !== 'inactive') mr.stop(); }
+      rec = { mr: mr, finish: finish, stopMeter: stopMeter };
+      mr.start();
+      setTalk('listening'); setState('listening');
+      dbg('listening (' + (type || 'default') + ')');
+    }).catch(function (e) {
+      if (gen !== micGen) return;
+      dbg('microphone error: ' + (e && e.name));
+      endTalk(); track('mic_denied');
+      note('I can\'t use your microphone. You can allow it in your browser settings, or type here and I\'ll answer out loud.');
+    });
+  }
+  function hear(blob, gen) {
+    setTalk('hearing'); setState('thinking');
+    api('/stt', blob).then(function (r) { dbg('hearing status ' + r.status); return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); return j.text; }); })
+      .then(function (text) {
+        if (gen !== micGen) return;
+        if (/[^\s.,!?…]/.test(text || '')) { empties = 0; talk = 'waiting'; send(text); return; }
+        setState('idle');
+        if (++empties > 1) { empties = 0; pauseTalk(); } else listen();
+      }).catch(function (e) {
+        if (gen !== micGen) return;
+        dbg('hearing error: ' + (e && e.message));
+        setState('idle'); pauseTalk();
+        note('Sorry, I didn\'t catch that. Tap "Tap to speak" to try again, or type your message.');
+      });
+  }
+
+  // Shown once per visit, before the browser asks for the microphone.
+  function askMic() {
+    var old = log.querySelector('.orbi-mic-ask'); if (old) old.remove();
+    var box = el('div', { class: 'orbi-card orbi-mic-ask', role: 'group', 'aria-label': 'Before we talk' },
+      '<h3>Before we talk</h3><p>I\'m an AI. When you tap Start talking, your microphone turns on and what you say is recorded and sent to our voice provider, ElevenLabs, to turn it into text. We don\'t keep the audio, but the written conversation may be saved. Please don\'t share health, financial or ID details. <a href="/privacy-policy#ai-agent" target="_blank" rel="noopener">Privacy Policy</a></p>');
+    var acts = el('div', { class: 'orbi-actions' });
+    var yes = el('button', { type: 'button', class: 'orbi-btn' }, ICON.mic + 'Start talking');
+    var no = el('button', { type: 'button', class: 'orbi-btn ghost' }, 'I\'ll type instead');
+    yes.addEventListener('click', function () { box.remove(); S.micOk = true; save(); startTalk(); });
+    no.addEventListener('click', function () { box.remove(); input.focus(); });
+    acts.appendChild(yes); acts.appendChild(no); box.appendChild(acts); log.appendChild(box);
+    scrollDown(); yes.focus({ preventScroll: true });
+  }
+  // Entry point for every "Talk with me" button.
+  function startTalk() {
+    if (canListen() && !S.micOk) return askMic();
+    setVoice(true); track('voice_on');
+    if (!S.voice) return;
+    if (canListen()) { track('mic_on'); setTalk('waiting'); }
+    if (!busy) speakLatest(); // Hermi speaks first, then listens
+    listenNext();
+  }
+  function tapVoice() {
+    if (!S.voice) return startTalk();
+    if (talk === 'off') { setVoice(false); track('voice_off'); return; }
+    audioReady();
+    if (talk === 'listening') { if (rec) rec.finish(); }
+    else if (talk === 'paused' || (talk === 'waiting' && playing && !busy)) listen();
+  }
+
   // Feed finished sentences to the voice as the reply streams in.
   function feedSpeech(msg, final) {
     if (!S.voice) { msg.spoken = msg.content.length; return; }
@@ -303,8 +427,9 @@
 
   /* ---------------- network ---------------- */
   function api(path, body, retried) {
+    var isBlob = body instanceof Blob; // recorded speech; everything else is JSON
     return ensureSession().then(function (token) {
-      return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body) });
+      return fetch(API + path, { method: 'POST', headers: { 'Content-Type': isBlob ? body.type : 'application/json', Authorization: 'Bearer ' + token }, body: isBlob ? body : JSON.stringify(body) });
     }).then(function (r) {
       if (r.status === 401 && !retried) { clearSession(); return api(path, body, true); }
       return r;
@@ -372,6 +497,8 @@
     if (!text || busy) return;
     if (S.voice) audioReady();
     stopVoice();
+    if (talk !== 'off') { cancelMic(); setTalk('waiting'); } // typing mid-conversation takes over from the microphone
+    var ask = log.querySelector('.orbi-mic-ask'); if (ask) ask.remove();
     S.messages.forEach(function (m) { if (m.cards) m.cards = m.cards.filter(function (c) { return c.type !== 'chips'; }); });
     var chips = log.querySelectorAll('.orbi-chips'); for (var i = 0; i < chips.length; i++) chips[i].remove();
     var u = { role: 'user', content: text.slice(0, 1500) };
@@ -414,6 +541,7 @@
       busy = false; sendBtn.disabled = false; log.removeAttribute('aria-busy');
       if (!playing && avState !== 'pointing') setState('idle');
       save();
+      listenNext();
     });
   }
 
@@ -479,6 +607,7 @@
 
   /* ---------------- rendering ---------------- */
   var ICON = {
+    mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
     on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
     expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
     shrink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>',
@@ -621,7 +750,7 @@
       '<div class="orbi-tools">' +
       '<button type="button" class="orbi-icon orbi-expand" aria-label="Expand chat">' + ICON.expand + '</button>' +
       '<button type="button" class="orbi-icon orbi-close" aria-label="Close chat">' + ICON.close + '</button></div>' +
-      (cfg.voice ? '<button type="button" class="orbi-btn orbi-voice" aria-pressed="false"></button>' : '') + '</div>' +
+      (cfg.voice ? '<div class="orbi-talk"><button type="button" class="orbi-btn orbi-voice" aria-pressed="false"></button><button type="button" class="orbi-btn ghost orbi-end" hidden>End</button></div>' : '') + '</div>' +
       '<div class="orbi-stage"></div>' +
       '<div class="orbi-log" role="log" aria-live="polite" aria-relevant="additions"></div>' +
       '<div class="orbi-ts" hidden></div>' +
@@ -638,14 +767,17 @@
     sendBtn = panel.querySelector('.orbi-send');
     tsBox = panel.querySelector('.orbi-ts');
     voiceBtn = panel.querySelector('.orbi-voice');
+    endBtn = panel.querySelector('.orbi-end');
 
     launch.addEventListener('click', function () { open(true); });
     panel.querySelector('.orbi-close').addEventListener('click', function () { close(); launch.focus(); });
     panel.querySelector('.orbi-expand').addEventListener('click', function () { setExpanded(!S.expanded); track('expand'); });
-    if (voiceBtn) voiceBtn.addEventListener('click', function () {
-      setVoice(!S.voice); track(S.voice ? 'voice_on' : 'voice_off');
-      if (S.voice && !busy) speakLatest();
-    });
+    if (voiceBtn) {
+      voiceBtn.addEventListener('click', tapVoice);
+      endBtn.addEventListener('click', function () { setVoice(false); track('voice_off'); voiceBtn.focus(); });
+    }
+    // Never keep the microphone open in a tab the visitor has left.
+    document.addEventListener('visibilitychange', function () { if (document.hidden && (talk === 'listening' || talk === 'waiting') && !playing) pauseTalk(); });
     panel.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); var t = input.value; input.value = ''; autosize(); send(t); });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); panel.querySelector('form').requestSubmit ? panel.querySelector('form').requestSubmit() : panel.querySelector('.orbi-send').click(); } });
     input.addEventListener('input', function () { autosize(); if (!busy && !playing) setState(input.value ? 'listening' : 'idle'); });
@@ -664,13 +796,8 @@
   function speakLatest() {
     for (var i = S.messages.length - 1; i >= 0; i--) { var m = S.messages[i]; if (m.role === 'assistant' && m.content && !m.err) { speak(m.content); break; } }
   }
-  // "Talk with me" in the pop-up: open the chat with the voice already on.
-  function openTalking() {
-    var fresh = !S.messages.length;
-    setVoice(true); track('voice_on');
-    open(true); // a first greeting speaks itself
-    if (!fresh) speakLatest();
-  }
+  // "Talk with me" in the pop-up: open the chat, then start the conversation.
+  function openTalking() { open(true, true); startTalk(); }
   function autosize() { input.style.height = 'auto'; input.style.height = Math.min(120, input.scrollHeight) + 'px'; }
   function setExpanded(on) {
     S.expanded = !!on; save();
@@ -680,7 +807,7 @@
     b.setAttribute('aria-label', S.expanded ? 'Make chat smaller' : 'Expand chat');
   }
 
-  function open(user) {
+  function open(user, talking) {
     var nudge = root.querySelector('.orbi-nudge'); if (nudge) nudge.remove();
     S.open = true; S.nudged = true; save();
     root.classList.add('is-open');
@@ -692,11 +819,12 @@
       if (!S.messages.length) greet();
     }
     ensureSession().then(function () { track('open', { page: location.pathname }); }).catch(function () {});
-    if (user) setTimeout(function () { input.focus(); }, 50);
+    if (user && !talking) setTimeout(function () { input.focus(); }, 50);
   }
   function close() {
     S.open = false; save();
     stopVoice();
+    if (talk !== 'off') pauseTalk();
     root.classList.remove('is-open');
     panel.hidden = true;
     var l = root.querySelector('.orbi-launch'); l.hidden = false; l.setAttribute('aria-expanded', 'false');

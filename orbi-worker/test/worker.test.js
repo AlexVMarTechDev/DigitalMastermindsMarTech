@@ -6,6 +6,7 @@ import { buildRequest, contextNote, streamChat } from '../src/chat.js';
 import { cleanLead, cleanMessages, stripPhones } from '../src/validate.js';
 import { issueSession, verifySession } from '../src/security.js';
 import { cleanSpeechText, synthesize, voiceProviders } from '../src/tts.js';
+import { transcribe } from '../src/stt.js';
 import { HubSpot } from '../src/hubspot.js';
 import { noteHtml, submitLead } from '../src/lead.js';
 import { DEFAULT_SYSTEM_PROMPT } from '../src/knowledge.js';
@@ -287,4 +288,28 @@ test('lead endpoint validates consent and ignores honeypot hits', async () => {
   assert.equal(bad.res.status, 400);
   const bot = await call('/api/orbi/lead', { token, body: { website: 'spam' } });
   assert.equal((await bot.res.json()).ok, true);
+});
+
+test('speech to text forwards the audio, keeps the key server-side and validates input', async () => {
+  let seen;
+  const fetchImpl = async (url, init) => { seen = { url, init }; return new Response(JSON.stringify({ text: ' I run a med spa. ', words: [] })); };
+  const audio = new Uint8Array([1, 2, 3]).buffer;
+  const out = await transcribe({ ELEVENLABS_API_KEY: 'k' }, audio, 'audio/webm;codecs=opus', { fetchImpl });
+  assert.deepEqual(out, { text: 'I run a med spa.' });
+  assert.equal(seen.url, 'https://api.elevenlabs.io/v1/speech-to-text');
+  assert.equal(seen.init.headers['xi-api-key'], 'k');
+  assert.equal(seen.init.body.get('model_id'), 'scribe_v2');
+  assert.equal(seen.init.body.get('file').size, 3);
+  await assert.rejects(transcribe({ ELEVENLABS_API_KEY: 'k' }, audio, 'text/html', { fetchImpl }), /Unsupported/);
+  await assert.rejects(transcribe({}, audio, 'audio/webm', { fetchImpl }), /not configured/);
+});
+
+test('stt route needs a session and rejects oversized recordings', async () => {
+  const env = { ...baseEnv, ELEVENLABS_API_KEY: 'k' };
+  const post = (token, body) => worker.fetch(new Request(`${ORIGIN}/api/orbi/stt`, {
+    method: 'POST', body, headers: { Origin: ORIGIN, 'Content-Type': 'audio/webm', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  }), env, ctx());
+  assert.equal((await post(null, new Uint8Array(3))).status, 401);
+  const { token } = await issueSession(env);
+  assert.equal((await post(token, new Uint8Array(3 * 1024 * 1024))).status, 400);
 });

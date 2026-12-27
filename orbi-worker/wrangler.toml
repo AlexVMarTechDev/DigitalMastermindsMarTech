@@ -16,6 +16,7 @@ CLAUDE_EFFORT = "low"
 # VOICESTUDIO_URL = "https://voice.dmmkt.tech/elevenlabs"   # your VoiceStudio server's ElevenLabs-compatible API
 # VOICESTUDIO_VOICE_ID = ""         # Hermi's voice profile id in VoiceStudio (GET /elevenlabs/v1/voices)
 ELEVENLABS_MODEL = "eleven_flash_v2_5"
+ELEVENLABS_STT_MODEL = "scribe_v2"   # turns visitors' speech into text
 ELEVENLABS_VOICE_ID = "wzYvuBHMSXCbxECJrlIW"   # Hermi's voice (ElevenLabs Voice Library)
 TURNSTILE_SITE_KEY = "0x4AAAAAAGX0E3Js1YAkh3oG"             # public site key from the Turnstile dashboard
 ALLOWED_ORIGINS = "https://www.dmmkt.tech,https://dmmkt.tech"
@@ -56,6 +57,11 @@ simple = { limit = 40, period = 60 }
 name = "RL_LEAD"
 namespace_id = "1004"
 simple = { limit = 3, period = 60 }
+
+[[ratelimits]]
+name = "RL_STT"
+namespace_id = "1005"
+simple = { limit = 20, period = 60 }
 
 # Deletes transcripts 12 months after the last message (Privacy Policy retention).
 [triggers]

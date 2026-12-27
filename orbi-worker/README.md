@@ -21,6 +21,8 @@ Browser (orbi.js)                       Worker (/api/orbi/*)                    
             ◀── text streamed as server-sent events, with [tags]
   voice on: each sentence ───────▶ POST /tts      ── with timestamps ─────▶ ElevenLabs
             ◀── audio + per-character timing (lip-sync)
+  visitor speaks ────────────────▶ POST /stt      ── audio, not stored ───▶ ElevenLabs Scribe
+            ◀── text, sent on to /chat
   form + consent ────────────────▶ POST /lead     ── summary, contact, note ▶ Claude, HubSpot
                                    POST /event    ── analytics ───────────▶ D1 (optional)
 ```
@@ -38,6 +40,12 @@ Claude adds short tags to its replies. The widget acts on them and strips them b
 | `[lead-form]` | Shows the contact form with a consent checkbox. Nothing is saved without the box ticked. |
 | `[book]` | Shows the HubSpot booking button. |
 | `[call]` | Shows a "Call us" button. The number is never displayed, and any phone number in a reply is replaced before it's shown or spoken. |
+
+### Speaking with Hermi
+
+"Talk with me" shows a short notice, and the microphone opens only after the visitor taps **Start talking**. Hermi listens until the visitor pauses, turns the speech into text (`/stt`), answers out loud, then listens again. The microphone is released while Hermi thinks and speaks, after 12 seconds of silence, and when the visitor taps End, closes the chat or leaves the tab. Audio is never stored by the site or the Worker. ElevenLabs processes it under your account's data settings.
+
+Listening needs `ELEVENLABS_API_KEY`, even when VoiceStudio does the speaking. If the key is restricted, give it **Speech to Text** access. Without the key, or in browsers that can't record, "Talk with me" turns on spoken answers only.
 
 ### Avatar states
 
@@ -102,12 +110,13 @@ VoiceStudio is licensed under AGPL-3.0 and adds an AI watermark to its audio. Ca
 | `ELEVENLABS_API_KEY` | secret | ElevenLabs voice (main voice, or backup to VoiceStudio) |
 | `ELEVENLABS_VOICE_ID` | var | The ElevenLabs voice id (the boy voice) |
 | `ELEVENLABS_MODEL` | var | Default `eleven_flash_v2_5` (low latency) |
+| `ELEVENLABS_STT_MODEL` | var | Speech-to-text model, default `scribe_v2` |
 | `TURNSTILE_SITE_KEY` | var | Public Turnstile key, sent to the widget |
 | `ALLOWED_ORIGINS` | var | Comma-separated origins allowed to call the API |
 | `BOOKING_URL` | var | Default HubSpot meetings link |
 | `ANTHROPIC_BASE_URL` | var | Optional, for example a Cloudflare AI Gateway URL |
 
-Rate limits (per minute): 60 requests per IP, 12 chat messages, 40 voice clips and 3 lead submissions per session. Change them in `wrangler.toml`.
+Rate limits (per minute): 60 requests per IP, 12 chat messages, 40 voice clips, 20 spoken messages and 3 lead submissions per session. Change them in `wrangler.toml`.
 
 ## Pricing shown by Hermi
 

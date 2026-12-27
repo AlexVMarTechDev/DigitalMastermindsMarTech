@@ -2,6 +2,7 @@
 
 import { streamChat } from './chat.js';
 import { synthesize, voiceProviders } from './tts.js';
+import { canListen, transcribe } from './stt.js';
 import { submitLead } from './lead.js';
 import { AI_RATES, NICHE, TIERS, VERTICALS, normalizeTier, normalizeVertical } from './pricing.js';
 import { allow, clientIp, issueSession, verifySession, verifyTurnstile } from './security.js';
@@ -10,7 +11,8 @@ import { logEvent, logSession, logTurn, markLead, purgeOld } from './store.js';
 
 const BOOKING_URL = 'https://meetings-na2.hubspot.com/digital-masterminds';
 const MAX_BODY = 64 * 1024;
-const EVENTS = new Set(['open', 'close', 'expand', 'voice_on', 'voice_off', 'estimate_shown', 'calculator_click', 'book_click', 'call_click', 'lead_form_shown']);
+const MAX_AUDIO = 2 * 1024 * 1024; // about 45 seconds of speech, with room to spare
+const EVENTS = new Set(['open', 'close', 'expand', 'voice_on', 'voice_off', 'mic_on', 'mic_denied', 'estimate_shown', 'calculator_click', 'book_click', 'call_click', 'lead_form_shown']);
 
 function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {
@@ -50,6 +52,20 @@ async function readJson(request) {
   try { return JSON.parse(text || '{}'); } catch { throw new BadRequest('Invalid JSON'); }
 }
 
+// Reads the body in chunks so an oversized upload is dropped without being held in memory.
+async function readAudio(request) {
+  if (Number(request.headers.get('Content-Length') || 0) > MAX_AUDIO) throw new BadRequest('Recording too long');
+  if (!request.body) throw new BadRequest('audio is required');
+  const chunks = [];
+  let size = 0;
+  for await (const c of request.body) {
+    size += c.byteLength;
+    if (size > MAX_AUDIO) throw new BadRequest('Recording too long');
+    chunks.push(c);
+  }
+  return new Blob(chunks).arrayBuffer();
+}
+
 async function requireSession(request, env) {
   return verifySession(env, request.headers.get('Authorization'));
 }
@@ -65,6 +81,7 @@ async function route(request, env, ctx) {
     return json({
       turnstileSiteKey: env.TURNSTILE_SITE_KEY || null,
       voice: voiceProviders(env).length > 0,
+      listen: canListen(env),
       autoOpenVerticalPages: env.AUTO_OPEN_VERTICAL_PAGES === 'true',
       bookingUrl: env.BOOKING_URL || BOOKING_URL,
       tiers: TIERS,
@@ -128,6 +145,18 @@ async function route(request, env, ctx) {
       if (e instanceof BadRequest) throw e;
       console.error('orbi tts', e.message);
       return json({ error: 'Voice is unavailable right now.' }, e.status || 502);
+    }
+  }
+
+  if (path === '/api/orbi/stt') {
+    if (!(await allow(env.RL_STT, `stt:${session.sid}`))) return tooMany();
+    const audio = await readAudio(request);
+    try {
+      return json(await transcribe(env, audio, request.headers.get('Content-Type')));
+    } catch (e) {
+      if (e instanceof BadRequest) throw e;
+      console.error('orbi stt', e.message);
+      return json({ error: 'I could not hear that just now.' }, e.status || 502);
     }
   }
 
