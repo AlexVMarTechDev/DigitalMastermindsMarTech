@@ -884,8 +884,8 @@ mark.ph{ background:#fff0a8; color:#4a3b00; padding:0 4px; border-radius:4px; }
       <div style="max-width:760px;">
         
         <div class="eyebrow">Contact Us</div>
-        <h1 class="audit-h1"><span class="sr">Book a free business audit: AI agents, digital marketing and operations.</span><span aria-hidden="true">Book a free <em class="rot-word" data-rotate="business audit.|AI agent audit.|digital marketing audit.|operations audit." data-every="3200">business audit.</em></span></h1>
-        <p class="lede">We look at your whole business: how customers find you, how inquiries become bookings, how you follow up, and how the work gets done behind the scenes. Then we show you what to fix first, whether that’s marketing, AI agents, or operations.</p>
+        <h1 class="audit-h1"><span class="sr" data-audit="title">Book a free business audit: AI agents, digital marketing and operations.</span><span aria-hidden="true">Book a free <em class="rot-word" data-rotate="business audit.|AI agent audit.|digital marketing audit.|operations audit." data-every="3200">business audit.</em></span></h1>
+        <p class="lede" data-audit="lede">We look at your whole business: how customers find you, how inquiries become bookings, how you follow up, and how the work gets done behind the scenes. Then we show you what to fix first, whether that’s marketing, AI agents, or operations.</p>
         <div class="cta-row"><a href="#book-audit" class="btn btn-primary">Open the form →</a><a href="mailto:info@dmmkt.tech" class="btn btn-ghost on-light">Email us</a><a href="tel:+19174982737" class="btn btn-ghost on-light call-btn" aria-label="Call Digital Masterminds"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Call us</a></div>
       </div>
       
@@ -895,7 +895,7 @@ mark.ph{ background:#fff0a8; color:#4a3b00; padding:0 4px; border-radius:4px; }
   <hr class="divider">
   <section><div class="wrap">
 <div class="contact-grid" id="book-audit">
-        <div class="info-card form-card"><h4 aria-level="2">Book your free audit</h4><p>Tell us about your business and what you’d most like to improve. We reply by email to set up your audit.</p>
+        <div class="info-card form-card"><h4 aria-level="2" data-audit="form">Book your free audit</h4><p>Tell us about your business and what you’d most like to improve. We reply by email to set up your audit.</p>
           <script>
           // Carry campaign attribution (UTMs, ad click IDs) from the visitor's first page into the form via the URL, so HubSpot can read it.
           (function(){ try {
@@ -925,11 +925,40 @@ mark.ph{ background:#fff0a8; color:#4a3b00; padding:0 4px; border-radius:4px; }
   <section class="tight"><div class="wrap">
 <div class="section-head"><div class="eyebrow">What Happens Next</div><h2>Three steps, <em>no obligation.</em></h2></div><div class="process-grid three">
         <div class="process-step"><div class="step-num">01</div><h4 aria-level="3">Send a note</h4><p>Tell us about your business and what you’d most like to improve.</p></div>
-        <div class="process-step"><div class="step-num">02</div><h4 aria-level="3">Business audit</h4><p>We walk through your marketing, bookings, follow-up, and daily operations, and find where time and customers slip away.</p></div>
+        <div class="process-step"><div class="step-num">02</div><h4 aria-level="3" data-audit="step">Business audit</h4><p>We walk through your marketing, bookings, follow-up, and daily operations, and find where time and customers slip away.</p></div>
         <div class="process-step"><div class="step-num">03</div><h4 aria-level="3">Recommendation</h4><p>You get a clear plan of what to do first, with the right mix of marketing, agents, and automation, and a custom quote. No commitment to build.</p></div>
       </div>
   </div></section>
 </main>
+<script>
+/* Match the page to where the visitor came from: marketing pages lead with the growth audit, the AI
+   agents page with the agent audit, everything else with the business audit. Links can also force one
+   with ?audit=growth, ?audit=agent or ?audit=business. The choice is added to the address so it shows
+   in HubSpot's record of the page the form was sent from. Nothing is stored in the browser. */
+(function () { try {
+  var PAGES = { 'digital-marketing-solutions': 'growth', 'lead-generation': 'growth', creative: 'growth', 'reports-analytics': 'growth', 'ai-agents': 'agent' };
+  var COPY = {
+    growth: { word: 'growth audit.', drop: 'digital marketing audit.', name: 'growth audit', lede: 'We look at how customers find you across search, ads, social, and your website, and what happens after they reach out. Then we show you what to fix first to grow, from marketing to AI agents to operations.' },
+    agent: { word: 'AI agent audit.', drop: 'AI agent audit.', name: 'AI agent audit', lede: 'We look at how inquiries, bookings, and follow-up work today, and which AI agents would take the most off your team. Then we show you what to fix first, including your marketing and operations.' }
+  };
+  var u = new URL(location.href), type = u.searchParams.get('audit');
+  if (!type && document.referrer) {
+    var ref = new URL(document.referrer);
+    if (ref.host === location.host) type = PAGES[ref.pathname.replace(/^\/|\/$|\.html$/g, '')];
+  }
+  var c = COPY[type];
+  if (!c) return;
+  var q = function (n) { return document.querySelector('[data-audit="' + n + '"]'); };
+  var w = document.querySelector('.audit-h1 .rot-word');
+  w.setAttribute('data-rotate', [c.word].concat(w.getAttribute('data-rotate').split('|').filter(function (x) { return x !== c.drop; })).join('|'));
+  w.textContent = c.word;
+  q('title').textContent = 'Book a free ' + c.name + '.';
+  q('lede').textContent = c.lede;
+  q('form').textContent = 'Book your free ' + c.name;
+  q('step').textContent = c.name.charAt(0).toUpperCase() + c.name.slice(1);
+  if (u.searchParams.get('audit') !== type) { u.searchParams.set('audit', type); history.replaceState(null, '', u.toString()); }
+} catch (e) {} })();
+</script>
 
 <footer>
   <div class="wrap">
