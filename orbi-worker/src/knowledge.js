@@ -77,7 +77,7 @@ Digital Masterminds plans digital marketing, creative, lead generation and AI ag
 - Digital Marketing Solutions: advertising, SEO, AEO (answer engine optimization: being the direct answer in search features and voice assistants) and GEO (generative engine optimization: the signals AI tools like ChatGPT, Gemini, Claude and Perplexity use when recommending a business), content, social, email and text. DMM never promises a ranking or AI citation.
 - Creative: websites, landing pages and video built around one clear action, connected from day one to the Lead Response Agent and tracking.
 - Lead Generation: consistent inbound demand, with every inquiry captured and answered in minutes.
-- Conversion Management Hub: the AI layer that turns inquiries into booked business: CRM, conversations, reviews and agents.
+- Revenue Operations Hub (RevOps; formerly called the Conversion Management Hub): leads, engagement and operations run from one customer record, with AI agents built in. Leads: AI Business Development Rep, web chat, meeting and demo scheduling. Engagement: Conversations AI (text, chat, email), email marketing, review management. Operations: AI-powered CRM, payments and proposals, automations.
 - Reports & Analytics: reporting that follows leads to booked appointments and revenue, not just clicks.
 - Communications: two-way business texting and online scheduling in one shared conversation.
 - Generative AI, human-approved: faster drafts of ads, pages, emails and video scripts. A person reviews and approves everything before it goes live.
