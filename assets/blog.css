@@ -149,7 +149,11 @@ img.bp-ava{object-fit:cover;flex:none}
 .bp-grid{grid-template-columns:minmax(0,720px);gap:0}
 .bp-side{display:none}
 .bp-mtoc{display:block;margin:0 0 30px;border-radius:var(--radius);border:1px solid var(--border-soft);background:var(--surface)}
-.bp-mtoc summary{padding:16px 20px;font-weight:600;color:var(--ink);cursor:pointer}
+.bp-mtoc summary{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 20px;font-weight:600;color:var(--ink);cursor:pointer;list-style:none}
+.bp-mtoc summary::-webkit-details-marker{display:none}
+.bp-mtoc summary::before{content:"";flex:none;width:42px;height:31px;background:url(/assets/dmm-mark-sm.webp) center/contain no-repeat}
+.bp-mtoc summary::after{content:"";flex:none;width:9px;height:9px;margin:0 4px 4px auto;border:solid var(--violet);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .25s}
+.bp-mtoc[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .bp-mtoc ol{margin:0;padding:0 20px 14px 40px}
 .bp-mtoc a{display:block;padding:9px 0;color:var(--violet);text-decoration:none}
 }
