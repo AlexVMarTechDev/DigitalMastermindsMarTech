@@ -102,6 +102,14 @@ img.bp-ava{object-fit:cover;flex:none}
 .bp-ind .in a{color:var(--violet);text-underline-offset:4px}
 .bp-ind .in p:last-child{margin:0;font-weight:600}
 .bp-faq summary{padding:18px 24px}.bp-faq .in p:last-child{font-weight:400}
+/* Topics */
+.bp-tags{margin:48px 0 0}
+.bp-text .bp-tags h2{font-size:18px;margin:0 0 12px}
+.bp-tags ul{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0}
+.bp-tags a,.bp-tags span,.bl-tags span{display:inline-block;border-radius:999px;border:1px solid var(--border-soft);background:var(--surface);color:var(--ink-soft);font-weight:500}
+.bp-tags a,.bp-tags span{padding:9px 16px;font-size:14.5px}
+.bp-text .bp-tags a{color:var(--violet);text-decoration:none;font-weight:600}.bp-tags a:hover{border-color:var(--violet)}
+.bl-tags{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}.bl-tags span{padding:4px 11px;font-size:12.5px}
 /* Closing pieces */
 .bp-cta{padding:34px 36px;margin:52px 0 0}
 .bp-cta h2{font-size:26px;margin:0 0 10px}
