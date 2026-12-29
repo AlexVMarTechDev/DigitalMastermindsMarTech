@@ -69,7 +69,7 @@
     banner.setAttribute('role', 'dialog');
     banner.setAttribute('aria-labelledby', 'dmm-cc-t');
     banner.hidden = true;
-    banner.innerHTML =
+    var ccHtml =
       '<div class="dmm-cc-in">' +
         '<div class="dmm-cc-copy">' +
           '<p id="dmm-cc-t" class="dmm-cc-h">We use cookies</p>' +
@@ -88,6 +88,11 @@
           '<button type="button" class="b1" data-cc="save">Save my choices</button>' +
         '</div>' +
       '</div>';
+    var ccLang = (document.documentElement.lang || 'en').slice(0, 2);
+    var ccT = {"es": [["We use cookies", "Usamos cookies"], ["Strictly necessary cookies keep this site working and forms secure. With your permission we also use analytics and marketing cookies to understand the site and measure our ads. ", "Las cookies estrictamente necesarias mantienen este sitio funcionando y los formularios seguros. Con su permiso, también usamos cookies de analítica y marketing para entender el sitio y medir nuestros anuncios. "], [">Cookie Policy<", ">Política de cookies<"], [">Privacy Policy<", ">Política de privacidad<"], ["Reject non-essential", "Rechazar las no esenciales"], [">Manage<", ">Gestionar<"], ["Accept all", "Aceptar todas"], ["Strictly necessary cookies are always on.", "Las cookies estrictamente necesarias siempre están activas."], ["<strong>Analytics</strong>: how visitors use the site (Google Analytics and Tag Manager).", "<strong>Analítica</strong>: cómo usan el sitio los visitantes (Google Analytics y Tag Manager)."], ["<strong>Marketing</strong>: measure and target our ads (LinkedIn Insight Tag).", "<strong>Marketing</strong>: medir y orientar nuestros anuncios (LinkedIn Insight Tag)."], ["Save my choices", "Guardar mis preferencias"]], "fr": [["We use cookies", "Nous utilisons des cookies"], ["Strictly necessary cookies keep this site working and forms secure. With your permission we also use analytics and marketing cookies to understand the site and measure our ads. ", "Les cookies strictement nécessaires assurent le fonctionnement du site et la sécurité des formulaires. Avec votre accord, nous utilisons aussi des cookies analytiques et marketing pour comprendre le site et mesurer nos publicités. "], [">Cookie Policy<", ">Politique relative aux cookies<"], [">Privacy Policy<", ">Politique de confidentialité<"], ["Reject non-essential", "Refuser les non essentiels"], [">Manage<", ">Gérer<"], ["Accept all", "Tout accepter"], ["Strictly necessary cookies are always on.", "Les cookies strictement nécessaires sont toujours actifs."], ["<strong>Analytics</strong>: how visitors use the site (Google Analytics and Tag Manager).", "<strong>Analytique</strong> : comment les visiteurs utilisent le site (Google Analytics et Tag Manager)."], ["<strong>Marketing</strong>: measure and target our ads (LinkedIn Insight Tag).", "<strong>Marketing</strong> : mesurer et cibler nos publicités (LinkedIn Insight Tag)."], ["Save my choices", "Enregistrer mes choix"]]}[ccLang];
+    if (ccT) ccT.forEach(function (p) { ccHtml = ccHtml.split(p[0]).join(p[1]); });
+    if (ccLang === 'es' || ccLang === 'fr') ccHtml = ccHtml.replace(/href="\/(cookies|privacy-policy)"/g, 'href="/$1"');
+    banner.innerHTML = ccHtml;
     document.body.appendChild(banner);
     prefs = document.getElementById('dmm-cc-pref');
 
