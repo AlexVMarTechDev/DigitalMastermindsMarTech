@@ -22,7 +22,7 @@ Every page has a meta description, a canonical URL on https://www.dmmkt.tech, an
 
 1. Copy `scale-with-ai-stay-in-control.html` to a new file named after the article's address.
 2. Change the title, description, canonical and share tags, the article details for Google (JSON-LD), and the date.
-3. Replace the picture between the `COVER` comments and the text inside `<article class="bp-text">`. Give each main heading an `id`; the contents list, progress bar and read time fill in by themselves.
+3. Use a wide 16:9 cover (2160 and 1080 px WebP). The logo orbits (`assets/blog-orbits.svg`) sit over it on their own. Replace the picture between the `COVER` comments and the text inside `<article class="bp-text">`. Give each main heading an `id`; the contents list, progress bar and read time fill in by themselves.
 4. Add the article to `blog.html` and `sitemap.xml`.
 
 Ready-made pieces (styles in `assets/blog.css`): `bp-key` key points, `bp-stat` big number, `bp-vs` comparison, `bp-steps` numbered list, `bp-ind` expandable panels, `bp-cta` call to action, `bp-src` sources.
