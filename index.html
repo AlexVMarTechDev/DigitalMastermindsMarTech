@@ -1505,18 +1505,21 @@ s.parentNode.insertBefore(b, s);})(window.lintrk);
 var c=document.querySelector('.hero-net'); if(!c||!c.getContext) return;
 var ctx=c.getContext('2d'), hero=c.parentNode;
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-var W=0,H=0,dpr=1,lines=[],dots=[],sparks=[],running=false,visible=true,t0=performance.now(),last=0;
+var W=0,H=0,dpr=1,lines=[],dots=[],sparks=[],cols=[],running=false,visible=true,t0=performance.now(),last=0;
 function rnd(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function build(){
  var r=hero.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(window.devicePixelRatio||1,2);
  c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';
  var n=W<700?6:10; lines=[];
  for(var i=0;i<n;i++)lines.push({y0:H*(.12+.78*i/(n-1)),amp:H*(.06+.08*rnd(i)),f:.8+.9*rnd(i+3),sp:.00012+.00012*rnd(i+5),ph:rnd(i+7)*6.28,w:.8+1.4*rnd(i+9),a:.3+.3*rnd(i+11)});
- dots=[];var m=W<700?22:46;for(var j=0;j<m;j++)dots.push({x:rnd(j+20)*W,y:rnd(j+40)*H,r:.6+2.2*rnd(j+60),sp:.004+.012*rnd(j+80),ph:rnd(j+90)*6.28});
+ cols=[];var cw=16,zone=W<700?W*.3:W*.34;for(var ci=0;ci*cw<zone;ci++){var ch=[];for(var k=0;k<40;k++)ch.push(Math.random()<.5?'0':'1');cols.push({x:8+ci*cw,y:rnd(ci+200)*H,sp:.018+.03*rnd(ci+300),len:8+Math.floor(rnd(ci+400)*14),ch:ch,fx:1-ci*cw/zone})}dots=[];var m=W<700?22:46;for(var j=0;j<m;j++)dots.push({x:rnd(j+20)*W,y:rnd(j+40)*H,r:.6+2.2*rnd(j+60),sp:.004+.012*rnd(j+80),ph:rnd(j+90)*6.28});
 }
 function yAt(L,x,t){var u=x/W;return L.y0+Math.sin(u*Math.PI*L.f*2+t*L.sp*6.28+L.ph)*L.amp+Math.sin(u*Math.PI*3.1+t*L.sp*3+L.ph*2)*L.amp*.35}
 function draw(t){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ // subtle binary rain on the left
+ ctx.font='600 12px ui-monospace,SFMono-Regular,Menlo,monospace';ctx.textAlign='center';
+ cols.forEach(function(cl){var head=(cl.y+t*cl.sp)%(H+cl.len*16);for(var k=0;k<cl.len;k++){var y=head-k*16;if(y<-10||y>H+10)continue;var a=(k===0?.55:.32*(1-k/cl.len))*cl.fx;if(Math.random()<.004)cl.ch[k]=cl.ch[k]==='0'?'1':'0';ctx.fillStyle=k===0?'rgba(109,40,217,'+a.toFixed(3)+')':'rgba(124,58,237,'+a.toFixed(3)+')';ctx.fillText(cl.ch[k],cl.x,y)}});
  // flowing fiber lines
  lines.forEach(function(L){
   var g=ctx.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(201,182,245,0)');g.addColorStop(.35,'rgba(167,139,250,'+L.a+')');g.addColorStop(.8,'rgba(109,40,217,'+(L.a*1.2).toFixed(2)+')');g.addColorStop(1,'rgba(109,40,217,0)');
