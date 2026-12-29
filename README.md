@@ -18,6 +18,15 @@ Static site, ready for Cloudflare Pages. No build step is needed.
 
 Every page has a meta description, a canonical URL on https://www.dmmkt.tech, and share tags for LinkedIn, Facebook and X. The homepage also has business details for Google: name, phone, email and Upper Montclair, NJ.
 
+## Publishing a blog article
+
+1. Copy `scale-with-ai-stay-in-control.html` to a new file named after the article's address.
+2. Change the title, description, canonical and share tags, the article details for Google (JSON-LD), and the date.
+3. Replace the picture between the `COVER` comments and the text inside `<article class="bp-text">`. Give each main heading an `id`; the contents list, progress bar and read time fill in by themselves.
+4. Add the article to `blog.html` and `sitemap.xml`.
+
+Ready-made pieces (styles in `assets/blog.css`): `bp-key` key points, `bp-stat` big number, `bp-vs` comparison, `bp-steps` numbered list, `bp-ind` expandable panels, `bp-cta` call to action, `bp-src` sources.
+
 ## Deploy
 
 1. **GitHub:** create a repository (for example `dmmkt-site`) and upload the contents of this folder to the root of the repository. Upload what's inside the folder, not the folder itself.
