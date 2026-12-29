@@ -102,10 +102,17 @@ img.bp-ava{object-fit:cover;flex:none}
 .bp-auth{display:flex;gap:26px;align-items:center;margin:44px 0 0;padding:26px 30px}
 .bp-auth .bp-ava{width:120px;height:120px;margin:0;border:4px solid #fff}
 .bp-auth p{margin:0;font-size:16.5px;line-height:1.6;color:#443D55}
-.bp-auth .bp-an{font:700 21px/1.3 var(--font-display)}
+.bp-auth .bp-an{color:var(--ink);font:700 21px/1.3 var(--font-display)}
 .bp-auth .bp-an a{color:var(--ink);text-underline-offset:4px;text-decoration-thickness:1px}
 .bp-auth .bp-at{margin:3px 0 10px;font-weight:600;font-size:15px;color:var(--violet)}
 @media (max-width:760px){.bp-auth{padding:22px 20px;gap:18px;align-items:flex-start}.bp-auth .bp-ava{width:76px;height:76px;border-width:3px}}
+.bp-auth{scroll-margin-top:130px}
+.bp-by{color:inherit;text-decoration:none}
+.bp-by:hover b{color:var(--violet)}
+.bp-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.bp-links a{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--border-soft);background:#fff;color:var(--ink);font:600 14px var(--font-body);text-decoration:none;transition:border-color .2s,color .2s}
+.bp-links a:hover{border-color:var(--violet);color:var(--violet)}
+.bp-links svg{color:#6B5B95}
 /* Gentle entrance, added by blog.js only when motion is allowed */
 .bp-rise{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
 .bp-rise.on{opacity:1;transform:none}
