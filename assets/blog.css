@@ -85,6 +85,7 @@
 .bp-ind .in p{margin:0 0 14px;font-size:16.5px;line-height:1.7;color:#443D55}
 .bp-ind .in a{color:var(--violet);text-underline-offset:4px}
 .bp-ind .in p:last-child{margin:0;font-weight:600}
+.bp-faq summary{padding:18px 24px}.bp-faq .in p:last-child{font-weight:400}
 /* Closing pieces */
 .bp-cta{padding:34px 36px;margin:52px 0 0}
 .bp-cta h2{font-size:26px;margin:0 0 10px}
@@ -97,7 +98,7 @@
 .bp-auth{display:flex;gap:18px;align-items:center;margin:40px 0 0}
 .bp-auth .bp-ava{width:60px;height:60px;font-size:20px;margin:0;flex:none}
 .bp-auth p{margin:0;font-size:16px;line-height:1.6;color:var(--ink-soft)}
-.bp-auth b{color:var(--ink)}
+.bp-auth b,.bp-auth b a{color:var(--ink)}.bp-auth b a{text-underline-offset:3px}
 /* Gentle entrance, added by blog.js only when motion is allowed */
 .bp-rise{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
 .bp-rise.on{opacity:1;transform:none}
