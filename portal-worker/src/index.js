@@ -28,6 +28,7 @@ async function clientData(env, cid, me) {
   const owner = me.admin || me.role === 'owner';
   const list = async (t, order = 'created') => (await env.DB.prepare(`SELECT * FROM ${t} WHERE client_id = ? ORDER BY ${order} LIMIT 200`).bind(cid).all()).results;
   const out = { client: { id: c.id, name: c.name, plan: c.plan, stage: c.stage, logo: c.logo, color: c.color, ...(owner ? { fee: c.fee } : {}) }, approvals: await list('approvals', 'created DESC'), meters: await list('meters'), files: await list('files', 'created DESC') };
+  out.work = (await env.DB.prepare(`SELECT * FROM work WHERE client_id = ?${me.admin ? '' : ' AND private = 0'} ORDER BY project, state = 'done', due = '', due, created LIMIT 500`).bind(cid).all()).results;
   const people = await list('members', 'role, name');
   out.owner = (people.find((p) => p.role === 'owner') || {}).name || '';
   if (owner) { out.invoices = await list('invoices', 'created DESC'); out.members = people; out.requests = await list('requests', 'created DESC'); } else out.meters.forEach((m) => { m.offers = ''; });
@@ -40,7 +41,7 @@ const log = (env, cid, email, what) => env.DB.prepare('INSERT INTO log (id, clie
 async function api(request, env, url, me) {
   const path = url.pathname.slice(5);
   if (request.method === 'GET') {
-    if (path === 'me') return json({ name: me.name, email: me.email, role: me.role, client: me.client || null, clients: me.admin || me.pm ? (await env.DB.prepare("SELECT c.id, c.name, c.plan, c.stage, c.active, c.logo, c.color, (SELECT COUNT(*) FROM approvals a WHERE a.client_id = c.id AND a.state = 'open') waiting, (SELECT COUNT(*) FROM requests r WHERE r.client_id = c.id AND r.state = 'new') requests, (SELECT MAX(l.created) FROM log l WHERE l.client_id = c.id) moved FROM clients c ORDER BY c.active DESC, c.name").all()).results.filter((c) => me.admin || c.active).map((c) => { if (me.pm) delete c.requests; return c; }) : undefined, team: me.admin ? (await env.DB.prepare('SELECT * FROM team ORDER BY name').all()).results : undefined });
+    if (path === 'me') return json({ name: me.name, email: me.email, role: me.role, client: me.client || null, clients: me.admin || me.pm ? (await env.DB.prepare(`SELECT c.id, c.name, c.plan, c.stage, c.active, c.logo, c.color, (SELECT COUNT(*) FROM approvals a WHERE a.client_id = c.id AND a.state = 'open') waiting, (SELECT COUNT(*) FROM requests r WHERE r.client_id = c.id AND r.state = 'new') requests, (SELECT COUNT(*) FROM work w WHERE w.client_id = c.id AND w.state != 'done'${me.admin ? '' : ' AND w.private = 0'}) tasks, (SELECT MAX(l.created) FROM log l WHERE l.client_id = c.id) moved FROM clients c ORDER BY c.active DESC, c.name`).all()).results.filter((c) => me.admin || c.active).map((c) => { if (me.pm) delete c.requests; return c; }) : undefined, team: me.admin ? (await env.DB.prepare('SELECT * FROM team ORDER BY name').all()).results : undefined });
     if (path === 'client') {
       const cid = me.admin || me.pm ? url.searchParams.get('id') || '' : me.client;
       return json(await clientData(env, cid, me));
@@ -87,9 +88,10 @@ async function api(request, env, url, me) {
   const cid = b.table === 'clients' ? String(b.id || '') : top ? '' : String(b.client || '');
   if (me.pm) {
     if (b.table === 'clients' && !b.id) throw new Bad('Not allowed', 403);
-    if (Object.keys(b.data || {}).some((k) => !PM[b.table].includes(k)) || (b.data && 'state' in b.data && b.data.state !== 'open')) throw new Bad('Only an admin can change that', 403);
+    if (Object.keys(b.data || {}).some((k) => !PM[b.table].includes(k)) || (b.table === 'approvals' && b.data && 'state' in b.data && b.data.state !== 'open')) throw new Bad('Only an admin can change that', 403);
   }
   if ((!top || me.pm) && !(await env.DB.prepare(`SELECT id FROM clients WHERE id = ?${me.pm ? ' AND active = 1' : ''}`).bind(cid).first())) throw new Bad('Not found', 404);
+  if (me.pm && b.table === 'work' && b.id && !(await env.DB.prepare('SELECT id FROM work WHERE id = ? AND client_id = ? AND private = 0').bind(String(b.id), cid).first())) throw new Bad('Not found', 404);
   const scope = top ? '' : ' AND client_id = ?';
   if (path === 'delete') {
     if (top) throw new Bad('Turn access off instead of deleting it');
@@ -110,7 +112,7 @@ async function api(request, env, url, me) {
       return json({ ok: true, id: b.id });
     }
     if (b.table === 'requests') throw new Bad('Bad request');
-    const need = { clients: ['name'], members: ['email', 'name', 'role'], approvals: ['title'], meters: ['label', 'unit'], files: ['title', 'url'], invoices: ['title'], team: ['email', 'name'] }[b.table];
+    const need = { clients: ['name'], members: ['email', 'name', 'role'], approvals: ['title'], meters: ['label', 'unit'], files: ['title', 'url'], work: ['title'], invoices: ['title'], team: ['email', 'name'] }[b.table];
     if (need.some((k) => !(k in set))) throw new Bad('Fill in the required fields');
     const nid = id(), cols = ['id', 'created', ...(scope ? ['client_id'] : []), ...keys];
     await env.DB.prepare(`INSERT INTO ${b.table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(',')})`).bind(nid, now(), ...(scope ? [cid] : []), ...keys.map((k) => set[k])).run();

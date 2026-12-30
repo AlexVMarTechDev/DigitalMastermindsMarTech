@@ -16,6 +16,10 @@ In the portal, add the client, then the person under People. Add the same email 
 
 In the portal, All projects, DMM team, Add project manager. Add the same email to the Access policy. Turn access off there when they leave, and remove the email from the policy.
 
+## Work
+
+Each client has a Work tab: tasks grouped by project, nearest deadline first. Admins and project managers edit; clients read. Tasks marked private are sent only to admins.
+
 ## Rules
 
 - No patient or health information. Files are links to your own storage.

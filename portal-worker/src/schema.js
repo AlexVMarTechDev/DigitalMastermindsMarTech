@@ -8,7 +8,8 @@ const SQL = [
   `CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, title TEXT NOT NULL, asked_by TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'new', created TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS log (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, who TEXT NOT NULL, what TEXT NOT NULL, created TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS team (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, created TEXT NOT NULL)`,
-  ...['members', 'approvals', 'meters', 'files', 'invoices', 'requests', 'log'].map((t) => `CREATE INDEX IF NOT EXISTS ${t}_client ON ${t} (client_id)`),
+  `CREATE TABLE IF NOT EXISTS work (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, title TEXT NOT NULL, project TEXT NOT NULL DEFAULT '', owner TEXT NOT NULL DEFAULT '', due TEXT NOT NULL DEFAULT '', state TEXT NOT NULL DEFAULT 'todo', private INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL)`,
+  ...['work', 'members', 'approvals', 'meters', 'files', 'invoices', 'requests', 'log'].map((t) => `CREATE INDEX IF NOT EXISTS ${t}_client ON ${t} (client_id)`),
 ];
 let ready;
 export const ensure = (db) => (ready ||= db.batch(SQL.map((s) => db.prepare(s))).catch((e) => { ready = null; throw e; }));
@@ -22,6 +23,7 @@ const email = (v) => { const s = String(v ?? '').trim().toLowerCase(); if (s.len
 // Logos are small pictures only. SVG is refused because it can carry code.
 const logo = (v) => { const s = String(v ?? ''); if (s && (s.length > 200000 || !/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(s))) throw new Error('logo'); return s; };
 const color = (v) => { const s = String(v ?? '').toLowerCase(); if (s && !/^#[0-9a-f]{6}$/.test(s)) throw new Error('color'); return s; };
+const date = (v) => { const s = String(v ?? ''); if (s && !/^\d{4}-\d\d-\d\d$/.test(s)) throw new Error('date'); return s; };
 export const TABLES = {
   clients: { name: text(120, 1), plan: text(200), fee: int(1e6), stage: int(4), note: text(1000), logo, color, active: int(1) },
   members: { email, name: text(80, 1), role: oneOf('owner', 'staff') },
@@ -30,7 +32,8 @@ export const TABLES = {
   files: { title: text(160, 1), url: link(1) },
   invoices: { title: text(160, 1), amount: int(1e9), due: text(10), status: oneOf('due', 'paid'), url: link() },
   requests: { state: oneOf('new', 'done') },
+  work: { title: text(200, 1), project: text(80), owner: text(80), due: date, state: oneOf('todo', 'doing', 'wait', 'done'), private: int(1) },
   team: { email, name: text(80, 1), active: int(1) },
 };
 // What a DMM project manager may write: progress, work to approve and files. Only the client's owner or an admin records a decision.
-export const PM = { clients: ['stage'], approvals: ['title', 'detail', 'url', 'state'], files: ['title', 'url'] };
+export const PM = { clients: ['stage'], approvals: ['title', 'detail', 'url', 'state'], files: ['title', 'url'], work: ['title', 'project', 'owner', 'due', 'state'] };

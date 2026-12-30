@@ -70,3 +70,12 @@ test('project managers see every active project, without money, notes, requests 
   assert.equal((await hit('maria@spa.com', '/api/save', { table: 'team', data: { email: 'z@z.com', name: 'Z' } })).s, 403);
   await save('team', '', { active: 0 }, t); assert.equal((await hit(P, '/api/me')).s, 403);
 });
+test('work: private tasks stay with the admin, clients only read, project managers update', async () => {
+  const w = await save('work', c1, { title: 'Draft pages', project: 'Website', due: '2027-01-05' }), s = await save('work', c1, { title: 'Attorney', private: 1 });
+  await save('team', '', { email: 'lee@dmmkt.tech', name: 'Lee', active: 1 }); const P = 'lee@dmmkt.tech';
+  for (const who of [P, 'maria@spa.com', 'dana@spa.com']) assert.deepEqual((await hit(who, '/api/client?id=' + c1)).d.work.map((x) => x.id), [w]);
+  assert.equal((await hit(A, '/api/client?id=' + c1)).d.work.length, 2); assert.equal((await hit(P, '/api/me')).d.clients[0].tasks, 1);
+  const go = (who, id, data) => hit(who, '/api/save', { table: 'work', client: c1, id, data }).then((r) => r.s);
+  assert.equal(await go(P, w, { state: 'done' }), 200); assert.equal(await go(P, s, { state: 'done' }), 404); assert.equal(await go(P, w, { private: 1 }), 403);
+  assert.equal(await go('maria@spa.com', w, { state: 'todo' }), 403); assert.equal(await go(A, w, { due: 'soon' }), 400);
+});
