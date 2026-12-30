@@ -95,3 +95,7 @@ test('API usage: admin only, adds up correctly, hides keys and survives a refuse
   const s = await save('services', '', { name: 'AWS', cost: 1200 }); assert.equal((await hit(A, '/api/usage')).d.services[0].cost, 1200); assert.equal((await hit('lee@dmmkt.tech', '/api/save', { table: 'services', data: { name: 'x' } })).s, 403);
   assert.equal((await hit(A, '/api/delete', { table: 'services', id: s })).s, 200); globalThis.fetch = real;
 });
+test('ClickUp board: admin only, off until a token is set', async () => {
+  assert.equal((await hit('maria@spa.com', '/api/board')).s, 404); assert.equal((await hit('lee@dmmkt.tech', '/api/board')).s, 404);
+  assert.deepEqual((await hit(A, '/api/board')).d, { off: true });
+});
