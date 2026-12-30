@@ -44,7 +44,8 @@ export const TIERS = {
     id: 'full',
     name: 'Full Journey',
     tagline: 'Goal-based performance',
-    ai: { setup: 5000, monthly: 3500 },
+    // Includes the live video avatar: $3,500 + $800 a month (about $320 delivery cost for 500 avatar minutes, 60% margin).
+    ai: { setup: 5000, monthly: 4300 },
     dm: { setup: 5000, monthly: 4000 },
     conversations: 3000,
     diagnosis: 'A complete review of all five stages, from awareness to loyalty',
