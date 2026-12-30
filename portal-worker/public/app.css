@@ -152,3 +152,8 @@ h1{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.pickl{display:flex;g
 [data-brand] button.p,[data-brand] a.pay,[data-brand] nav a[aria-current],[data-brand] .sw button[aria-pressed=true]{color:var(--on)!important;border-color:color-mix(in srgb,var(--brand) 60%,#fff)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 88%,#fff),var(--brand) 60%)!important;box-shadow:inset 0 1px 0 #ffffff73,0 6px 18px color-mix(in srgb,var(--brand) 35%,transparent)!important}
 [data-brand] .bar:not(.warn):not(.bad) i,[data-brand] .steps .d i{background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 60%,#fff),var(--brand))}[data-brand] .steps .n i{background:linear-gradient(90deg,var(--brand) 55%,#8886 55%)}
 [data-brand] #lines .go{stroke:color-mix(in srgb,var(--brand) 40%,#fff)}[data-brand][data-look=light] #lines .go{stroke:var(--brand)}[data-brand] section::before{background:linear-gradient(90deg,transparent,var(--v),transparent)}
+
+/* projects board */
+.prow{flex-wrap:nowrap}.ap.prow>div:first-child{flex:none}.prow .pn{flex:1 1 200px}.prow .ps{flex:0 1 240px}.prow .pw{flex:0 0 150px;display:grid;gap:6px;justify-items:start}
+.mini{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:6px}.mini i{height:8px;border-radius:9px;background:#0006}[data-look=light] .mini i{background:#e4d9f7}.mini i.d,[data-look=light] .mini i.d{background:linear-gradient(180deg,#d9c4ff,#8b5cf6)}
+@media(max-width:760px){.prow{flex-wrap:wrap}.prow .pn{flex:1 1 60%}.prow .ps{flex:1 1 100%}.prow .pw{flex:1 1 auto}.prow .pw:empty{display:none}}

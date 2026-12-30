@@ -56,3 +56,17 @@ test('logos must be small pictures and colors must be hex', async () => {
   for (const logo of ['data:image/svg+xml;base64,PHN2Zz4=', 'https://x.com/a.png', 'data:image/png;base64,"onerror=', 'data:image/png;base64,' + 'A'.repeat(210000)]) assert.equal((await hit(A, '/api/save', { table: 'clients', id: c1, data: { logo } })).s, 400);
   assert.equal((await hit(A, '/api/save', { table: 'clients', id: c1, data: { color: 'red;}' } })).s, 400);
 });
+test('project managers see every active project, without money, notes, requests or people', async () => {
+  const t = await save('team', '', { email: 'pat@dmmkt.tech', name: 'Pat', active: 1 }), P = 'pat@dmmkt.tech';
+  const list = (await hit(P, '/api/me')).d; assert.equal(list.role, 'pm'); assert.equal(list.team, undefined); assert.deepEqual(list.clients.map((c) => c.id), [c1]); assert.equal(list.clients[0].requests, undefined);
+  const r = (await hit(P, '/api/client?id=' + c1)).d; assert.equal(r.client.name, 'Spa'); for (const k of ['invoices', 'members', 'requests', 'log']) assert.equal(r[k], undefined); assert.equal(r.client.fee, undefined); assert.equal(r.client.note, undefined); assert.equal(r.meters[0].offers, ''); assert.ok(!JSON.stringify(r).includes('$'));
+  assert.equal((await hit(P, '/api/client?id=' + c2)).s, 404);
+  const go = (table, data, id, client = c1, path = 'save') => hit(P, '/api/' + path, { table, client, data, id }).then((x) => x.s);
+  assert.equal(await go('clients', { stage: 2 }, c1), 200); assert.equal(await go('approvals', { title: 'Logo' }), 200); assert.equal(await go('files', { title: 'Brief', url: 'https://x.com/a' }), 200);
+  assert.equal(await go('clients', { stage: 2, fee: 1 }, c1), 403); assert.equal(await go('clients', { stage: 1 }), 403); assert.equal(await go('clients', { stage: 1 }, c2), 404); assert.equal(await go('approvals', { title: 'x' }, undefined, c2), 404);
+  assert.equal(await go('approvals', { state: 'ok' }, ap1), 403); for (const x of ['invoices', 'members', 'team', 'meters', 'requests', 'constructor']) assert.equal(await go(x, { title: 'x' }), 403);
+  assert.equal(await go('files', {}, 'x', c1, 'delete'), 403); assert.equal((await hit(P, '/api/decide', { id: ap1, state: 'ok' })).s, 403);
+  assert.equal((await hit(A, '/api/save', { table: 'team', data: { email: 'maria@spa.com', name: 'M' } })).s, 409); assert.equal((await hit(A, '/api/save', { table: 'members', client: c1, data: { email: P, name: 'P', role: 'staff' } })).s, 409);
+  assert.equal((await hit('maria@spa.com', '/api/save', { table: 'team', data: { email: 'z@z.com', name: 'Z' } })).s, 403);
+  await save('team', '', { active: 0 }, t); assert.equal((await hit(P, '/api/me')).s, 403);
+});

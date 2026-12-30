@@ -1,7 +1,7 @@
 // DMM client portal. Every request is checked against Cloudflare Access, and every query is
 // limited to the signed-in person's own client.
 import { configured, isAdmin, signedInEmail } from './auth.js';
-import { TABLES, ensure } from './schema.js';
+import { PM, TABLES, ensure } from './schema.js';
 
 const SAFE = {
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY', 'X-Robots-Tag': 'noindex, nofollow',
@@ -16,13 +16,15 @@ class Bad extends Error { constructor(m, s = 400) { super(m); this.status = s; }
 
 async function who(email, env) {
   if (isAdmin(email, env)) return { email, admin: true, role: 'admin', name: email.split('@')[0].replace(/^./, (c) => c.toUpperCase()) };
+  const t = await env.DB.prepare('SELECT * FROM team WHERE email = ?').bind(email).first();
+  if (t) return t.active ? { email, admin: false, pm: true, role: 'pm', name: t.name } : null;
   const m = await env.DB.prepare('SELECT m.*, c.active FROM members m JOIN clients c ON c.id = m.client_id WHERE m.email = ?').bind(email).first();
   return m && m.active ? { email, admin: false, role: m.role, name: m.name, client: m.client_id } : null;
 }
 
 async function clientData(env, cid, me) {
   const c = await env.DB.prepare('SELECT * FROM clients WHERE id = ?').bind(cid).first();
-  if (!c) throw new Bad('Not found', 404);
+  if (!c || (me.pm && !c.active)) throw new Bad('Not found', 404);
   const owner = me.admin || me.role === 'owner';
   const list = async (t, order = 'created') => (await env.DB.prepare(`SELECT * FROM ${t} WHERE client_id = ? ORDER BY ${order} LIMIT 200`).bind(cid).all()).results;
   const out = { client: { id: c.id, name: c.name, plan: c.plan, stage: c.stage, logo: c.logo, color: c.color, ...(owner ? { fee: c.fee } : {}) }, approvals: await list('approvals', 'created DESC'), meters: await list('meters'), files: await list('files', 'created DESC') };
@@ -38,9 +40,9 @@ const log = (env, cid, email, what) => env.DB.prepare('INSERT INTO log (id, clie
 async function api(request, env, url, me) {
   const path = url.pathname.slice(5);
   if (request.method === 'GET') {
-    if (path === 'me') return json({ name: me.name, email: me.email, role: me.role, client: me.client || null, clients: me.admin ? (await env.DB.prepare("SELECT c.id, c.name, c.plan, c.stage, c.active, c.logo, c.color, (SELECT COUNT(*) FROM approvals a WHERE a.client_id = c.id AND a.state = 'open') waiting, (SELECT COUNT(*) FROM requests r WHERE r.client_id = c.id AND r.state = 'new') requests FROM clients c ORDER BY c.active DESC, c.name").all()).results : undefined });
+    if (path === 'me') return json({ name: me.name, email: me.email, role: me.role, client: me.client || null, clients: me.admin || me.pm ? (await env.DB.prepare("SELECT c.id, c.name, c.plan, c.stage, c.active, c.logo, c.color, (SELECT COUNT(*) FROM approvals a WHERE a.client_id = c.id AND a.state = 'open') waiting, (SELECT COUNT(*) FROM requests r WHERE r.client_id = c.id AND r.state = 'new') requests, (SELECT MAX(l.created) FROM log l WHERE l.client_id = c.id) moved FROM clients c ORDER BY c.active DESC, c.name").all()).results.filter((c) => me.admin || c.active).map((c) => { if (me.pm) delete c.requests; return c; }) : undefined, team: me.admin ? (await env.DB.prepare('SELECT * FROM team ORDER BY name').all()).results : undefined });
     if (path === 'client') {
-      const cid = me.admin ? url.searchParams.get('id') || '' : me.client;
+      const cid = me.admin || me.pm ? url.searchParams.get('id') || '' : me.client;
       return json(await clientData(env, cid, me));
     }
     throw new Bad('Not found', 404);
@@ -78,21 +80,26 @@ async function api(request, env, url, me) {
     return json({ ok: true });
   }
 
-  if (!me.admin) throw new Bad('Not allowed', 403);
+  if (!me.admin && !(me.pm && path === 'save' && Object.hasOwn(PM, b.table))) throw new Bad('Not allowed', 403);
   const rules = Object.hasOwn(TABLES, b.table) && TABLES[b.table];
   if (!rules) throw new Bad('Bad request');
-  const cid = b.table === 'clients' ? String(b.id || '') : String(b.client || '');
-  if (b.table !== 'clients' && !(await env.DB.prepare('SELECT id FROM clients WHERE id = ?').bind(cid).first())) throw new Bad('Not found', 404);
-  const scope = b.table === 'clients' ? '' : ' AND client_id = ?';
+  const top = b.table === 'clients' || b.table === 'team';
+  const cid = b.table === 'clients' ? String(b.id || '') : top ? '' : String(b.client || '');
+  if (me.pm) {
+    if (b.table === 'clients' && !b.id) throw new Bad('Not allowed', 403);
+    if (Object.keys(b.data || {}).some((k) => !PM[b.table].includes(k)) || (b.data && 'state' in b.data && b.data.state !== 'open')) throw new Bad('Only an admin can change that', 403);
+  }
+  if ((!top || me.pm) && !(await env.DB.prepare(`SELECT id FROM clients WHERE id = ?${me.pm ? ' AND active = 1' : ''}`).bind(cid).first())) throw new Bad('Not found', 404);
+  const scope = top ? '' : ' AND client_id = ?';
   if (path === 'delete') {
-    if (b.table === 'clients') throw new Bad('Turn the client off instead of deleting it');
+    if (top) throw new Bad('Turn access off instead of deleting it');
     await env.DB.batch([env.DB.prepare(`DELETE FROM ${b.table} WHERE id = ? AND client_id = ?`).bind(String(b.id), cid), log(env, cid, me.email, `Deleted from ${b.table}`)]);
     return json({ ok: true });
   }
   if (path !== 'save') throw new Bad('Not found', 404);
   const set = {};
   for (const [k, check] of Object.entries(rules)) if (b.data && k in b.data) { try { set[k] = check(b.data[k]); } catch { throw new Bad(`Check the ${k === 'url' ? 'link (it must start with https://)' : k} field`); } }
-  if (b.table === 'members' && set.email && isAdmin(set.email, env)) throw new Bad('That is a DMM staff email');
+  if ((b.table === 'members' || b.table === 'team') && set.email && (isAdmin(set.email, env) || await env.DB.prepare(`SELECT id FROM ${b.table === 'team' ? 'members' : 'team'} WHERE email = ?`).bind(set.email).first())) throw new Bad('That email already belongs to someone in the portal', 409);
   const keys = Object.keys(set);
   if (!keys.length) throw new Bad('Nothing to save');
   try {
@@ -103,11 +110,11 @@ async function api(request, env, url, me) {
       return json({ ok: true, id: b.id });
     }
     if (b.table === 'requests') throw new Bad('Bad request');
-    const need = { clients: ['name'], members: ['email', 'name', 'role'], approvals: ['title'], meters: ['label', 'unit'], files: ['title', 'url'], invoices: ['title'] }[b.table];
+    const need = { clients: ['name'], members: ['email', 'name', 'role'], approvals: ['title'], meters: ['label', 'unit'], files: ['title', 'url'], invoices: ['title'], team: ['email', 'name'] }[b.table];
     if (need.some((k) => !(k in set))) throw new Bad('Fill in the required fields');
     const nid = id(), cols = ['id', 'created', ...(scope ? ['client_id'] : []), ...keys];
     await env.DB.prepare(`INSERT INTO ${b.table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(',')})`).bind(nid, now(), ...(scope ? [cid] : []), ...keys.map((k) => set[k])).run();
-    await log(env, scope ? cid : nid, me.email, `Added to ${b.table}`).run();
+    await log(env, b.table === 'clients' ? nid : cid, me.email, `Added to ${b.table}`).run();
     return json({ ok: true, id: nid });
   } catch (e) {
     if (e instanceof Bad) throw e;

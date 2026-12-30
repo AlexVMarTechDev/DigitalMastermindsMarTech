@@ -7,6 +7,7 @@ const SQL = [
   `CREATE TABLE IF NOT EXISTS invoices (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, title TEXT NOT NULL, amount INTEGER NOT NULL DEFAULT 0, due TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'due', url TEXT NOT NULL DEFAULT '', created TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, title TEXT NOT NULL, asked_by TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'new', created TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS log (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, who TEXT NOT NULL, what TEXT NOT NULL, created TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS team (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, created TEXT NOT NULL)`,
   ...['members', 'approvals', 'meters', 'files', 'invoices', 'requests', 'log'].map((t) => `CREATE INDEX IF NOT EXISTS ${t}_client ON ${t} (client_id)`),
 ];
 let ready;
@@ -29,4 +30,7 @@ export const TABLES = {
   files: { title: text(160, 1), url: link(1) },
   invoices: { title: text(160, 1), amount: int(1e9), due: text(10), status: oneOf('due', 'paid'), url: link() },
   requests: { state: oneOf('new', 'done') },
+  team: { email, name: text(80, 1), active: int(1) },
 };
+// What a DMM project manager may write: progress, work to approve and files. Only the client's owner or an admin records a decision.
+export const PM = { clients: ['stage'], approvals: ['title', 'detail', 'url', 'state'], files: ['title', 'url'] };

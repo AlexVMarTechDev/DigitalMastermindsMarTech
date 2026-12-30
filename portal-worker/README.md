@@ -1,6 +1,6 @@
 # DMM client portal: portal.dmmkt.tech
 
-A Cloudflare Worker with a D1 database, behind Cloudflare Access. Clients sign in with an emailed code. Owners approve work, see billing and ask for more usage. Team members see progress, files and usage. DMM staff (`ADMIN_EMAILS`) manage every client.
+A Cloudflare Worker with a D1 database, behind Cloudflare Access. Clients sign in with an emailed code. Owners approve work, see billing and ask for more usage. Team members see progress, files and usage. Admins (`ADMIN_EMAILS`) manage every client. DMM project managers, added under DMM team, see every active project and update stages, approvals and files, without prices, billing, requests or private notes.
 
 ## Install (once)
 
@@ -11,6 +11,10 @@ A Cloudflare Worker with a D1 database, behind Cloudflare Access. Clients sign i
 ## Add a client
 
 In the portal, add the client, then the person under People. Add the same email to the Access policy.
+
+## Add a project manager
+
+In the portal, All projects, DMM team, Add project manager. Add the same email to the Access policy. Turn access off there when they leave, and remove the email from the policy.
 
 ## Rules
 

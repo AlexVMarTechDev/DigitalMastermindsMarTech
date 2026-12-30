@@ -71,12 +71,13 @@
     c.style.setProperty('--i', n++);
     c.innerHTML = a.innerHTML;
     var p = c.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
-    if (p === here && !c.hash) c.setAttribute('aria-current', 'page');
+    if (c.host === location.host && p === here && !c.hash) c.setAttribute('aria-current', 'page');
     return c;
   }
   var big = document.createElement('div'); big.className = 'sm-col sm-big';
   var cols = [];
-  [].forEach.call(links.children, function (el) {
+  var si = document.querySelector('.nav-right .signin'); // Sign in comes first in the phone menu
+  (si ? [si] : []).concat([].slice.call(links.children)).forEach(function (el) {
     if (el.classList.contains('has-dd')) {
       var t = el.querySelector('.dd-trigger');
       var col = document.createElement('div'); col.className = 'sm-col';
