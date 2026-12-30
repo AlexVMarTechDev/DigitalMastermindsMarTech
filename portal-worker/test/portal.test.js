@@ -49,3 +49,10 @@ test('bad links, tables and shared emails are refused', async () => {
 });
 test('turning a client off closes the door', async () => { await save('clients', '', { active: 0 }, c2); assert.equal((await hit('j@arch.com', '/api/me')).s, 403); });
 test('pages carry security headers', async () => { const r = await hit(A, '/'); assert.match(r.h.get('Content-Security-Policy'), /frame-ancestors 'none'/); assert.equal(r.h.get('Cache-Control'), 'no-store'); });
+test('logos must be small pictures and colors must be hex', async () => {
+  const ok = 'data:image/png;base64,iVBORw0KGgo=';
+  assert.equal((await hit(A, '/api/save', { table: 'clients', id: c1, data: { logo: ok, color: '#0F766E' } })).s, 200);
+  const r = (await hit('maria@spa.com', '/api/client')).d.client; assert.equal(r.logo, ok); assert.equal(r.color, '#0f766e');
+  for (const logo of ['data:image/svg+xml;base64,PHN2Zz4=', 'https://x.com/a.png', 'data:image/png;base64,"onerror=', 'data:image/png;base64,' + 'A'.repeat(210000)]) assert.equal((await hit(A, '/api/save', { table: 'clients', id: c1, data: { logo } })).s, 400);
+  assert.equal((await hit(A, '/api/save', { table: 'clients', id: c1, data: { color: 'red;}' } })).s, 400);
+});

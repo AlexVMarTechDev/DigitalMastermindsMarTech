@@ -25,7 +25,7 @@ async function clientData(env, cid, me) {
   if (!c) throw new Bad('Not found', 404);
   const owner = me.admin || me.role === 'owner';
   const list = async (t, order = 'created') => (await env.DB.prepare(`SELECT * FROM ${t} WHERE client_id = ? ORDER BY ${order} LIMIT 200`).bind(cid).all()).results;
-  const out = { client: { id: c.id, name: c.name, plan: c.plan, stage: c.stage, ...(owner ? { fee: c.fee } : {}) }, approvals: await list('approvals', 'created DESC'), meters: await list('meters'), files: await list('files', 'created DESC') };
+  const out = { client: { id: c.id, name: c.name, plan: c.plan, stage: c.stage, logo: c.logo, color: c.color, ...(owner ? { fee: c.fee } : {}) }, approvals: await list('approvals', 'created DESC'), meters: await list('meters'), files: await list('files', 'created DESC') };
   const people = await list('members', 'role, name');
   out.owner = (people.find((p) => p.role === 'owner') || {}).name || '';
   if (owner) { out.invoices = await list('invoices', 'created DESC'); out.members = people; out.requests = await list('requests', 'created DESC'); } else out.meters.forEach((m) => { m.offers = ''; });
@@ -38,7 +38,7 @@ const log = (env, cid, email, what) => env.DB.prepare('INSERT INTO log (id, clie
 async function api(request, env, url, me) {
   const path = url.pathname.slice(5);
   if (request.method === 'GET') {
-    if (path === 'me') return json({ name: me.name, email: me.email, role: me.role, client: me.client || null, clients: me.admin ? (await env.DB.prepare("SELECT c.id, c.name, c.plan, c.stage, c.active, (SELECT COUNT(*) FROM approvals a WHERE a.client_id = c.id AND a.state = 'open') waiting, (SELECT COUNT(*) FROM requests r WHERE r.client_id = c.id AND r.state = 'new') requests FROM clients c ORDER BY c.active DESC, c.name").all()).results : undefined });
+    if (path === 'me') return json({ name: me.name, email: me.email, role: me.role, client: me.client || null, clients: me.admin ? (await env.DB.prepare("SELECT c.id, c.name, c.plan, c.stage, c.active, c.logo, c.color, (SELECT COUNT(*) FROM approvals a WHERE a.client_id = c.id AND a.state = 'open') waiting, (SELECT COUNT(*) FROM requests r WHERE r.client_id = c.id AND r.state = 'new') requests FROM clients c ORDER BY c.active DESC, c.name").all()).results : undefined });
     if (path === 'client') {
       const cid = me.admin ? url.searchParams.get('id') || '' : me.client;
       return json(await clientData(env, cid, me));
@@ -48,7 +48,7 @@ async function api(request, env, url, me) {
   if (request.method !== 'POST') throw new Bad('Not allowed', 405);
   if (request.headers.get('Origin') !== url.origin || !/^application\/json/.test(request.headers.get('Content-Type') || '')) throw new Bad('Not allowed', 403);
   const raw = await request.text();
-  if (raw.length > 20000) throw new Bad('Too large', 413);
+  if (raw.length > (me.admin ? 260000 : 20000)) throw new Bad('Too large', 413);
   let b; try { b = JSON.parse(raw); } catch { throw new Bad('Bad request'); }
   if (!b || typeof b !== 'object' || Array.isArray(b)) throw new Bad('Bad request');
 

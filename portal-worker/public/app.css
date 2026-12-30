@@ -141,3 +141,14 @@ input:not(.ck):not([type=range]),select,textarea{background:#0c0618}option{backg
 .boot{min-height:60vh;display:grid;place-items:center;color:var(--mute)}
 a.pay{display:inline-grid;place-items:center;text-decoration:none;color:#fff;border-color:#c9b6f580;background:linear-gradient(180deg,#a97bff 0,#7c3aed 52%,#6426cf 100%);box-shadow:inset 0 1px 0 #ffffff8c}
 .tools a.x{font-size:15px;padding:6px 10px}button:disabled{opacity:.55;cursor:default}
+
+/* client brand */
+.lgo{display:inline-grid;place-items:center;background:#fff;border-radius:12px;padding:6px 9px;height:46px;min-width:46px;flex:none;box-shadow:0 2px 10px #0003}.lgo img{display:block;max-height:34px;max-width:120px;width:auto;height:auto}.top .lgo.big{height:62px;border-radius:14px}.top .lgo.big img{max-height:48px;max-width:170px;width:auto}
+.lgo.ini{background:linear-gradient(180deg,#a97bff,#6d28d9);color:#fff;font:600 16px Poppins,sans-serif;padding:0}[data-brand] .lgo.ini.big{background:var(--brand);color:var(--on)}
+h1{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.pickl{display:flex;gap:10px;align-items:center}.pickl input[type=color]{width:64px;flex:none;padding:4px}
+[data-brand]{--v:color-mix(in srgb,var(--brand) 48%,#fff)}[data-brand][data-look=light]{--v:color-mix(in srgb,var(--brand) 72%,#000)}
+[data-brand] header{background:radial-gradient(90% 130% at 82% 0,color-mix(in srgb,var(--brand) 62%,#07040f) 0,color-mix(in srgb,var(--brand) 26%,#07040f) 42%,#07040f 80%)}
+[data-brand][data-look=light] header{background:radial-gradient(90% 130% at 82% 0,color-mix(in srgb,var(--brand) 34%,#fff) 0,color-mix(in srgb,var(--brand) 14%,#fff) 42%,#f7f5fa 80%)}[data-brand][data-look=light] body{background:#f7f5fa}
+[data-brand] button.p,[data-brand] a.pay,[data-brand] nav a[aria-current],[data-brand] .sw button[aria-pressed=true]{color:var(--on)!important;border-color:color-mix(in srgb,var(--brand) 60%,#fff)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 88%,#fff),var(--brand) 60%)!important;box-shadow:inset 0 1px 0 #ffffff73,0 6px 18px color-mix(in srgb,var(--brand) 35%,transparent)!important}
+[data-brand] .bar:not(.warn):not(.bad) i,[data-brand] .steps .d i{background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 60%,#fff),var(--brand))}[data-brand] .steps .n i{background:linear-gradient(90deg,var(--brand) 55%,#8886 55%)}
+[data-brand] #lines .go{stroke:color-mix(in srgb,var(--brand) 40%,#fff)}[data-brand][data-look=light] #lines .go{stroke:var(--brand)}[data-brand] section::before{background:linear-gradient(90deg,transparent,var(--v),transparent)}

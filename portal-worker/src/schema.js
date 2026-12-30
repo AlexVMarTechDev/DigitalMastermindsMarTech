@@ -1,5 +1,5 @@
 const SQL = [
-  `CREATE TABLE IF NOT EXISTS clients (id TEXT PRIMARY KEY, name TEXT NOT NULL, plan TEXT NOT NULL DEFAULT '', fee INTEGER NOT NULL DEFAULT 0, stage INTEGER NOT NULL DEFAULT 0, note TEXT NOT NULL DEFAULT '', active INTEGER NOT NULL DEFAULT 1, created TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS clients (id TEXT PRIMARY KEY, name TEXT NOT NULL, plan TEXT NOT NULL DEFAULT '', fee INTEGER NOT NULL DEFAULT 0, stage INTEGER NOT NULL DEFAULT 0, note TEXT NOT NULL DEFAULT '', logo TEXT NOT NULL DEFAULT '', color TEXT NOT NULL DEFAULT '', active INTEGER NOT NULL DEFAULT 1, created TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS members (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'staff', created TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS approvals (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, title TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', url TEXT NOT NULL DEFAULT '', state TEXT NOT NULL DEFAULT 'open', comment TEXT NOT NULL DEFAULT '', decided_by TEXT NOT NULL DEFAULT '', decided_at TEXT NOT NULL DEFAULT '', created TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS meters (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, label TEXT NOT NULL, unit TEXT NOT NULL, used INTEGER NOT NULL DEFAULT 0, included INTEGER NOT NULL DEFAULT 0, extra INTEGER NOT NULL DEFAULT 0, offers TEXT NOT NULL DEFAULT '', created TEXT NOT NULL)`,
@@ -18,8 +18,11 @@ const int = (max) => (v) => { const n = Math.round(Number(v || 0)); if (!Number.
 const oneOf = (...o) => (v) => { if (!o.includes(v)) throw new Error('choice'); return v; };
 const link = (need) => (v) => { const s = String(v ?? '').trim(); if (!s && !need) return ''; const u = new URL(s); if (u.protocol !== 'https:' || s.length > 1000) throw new Error('link'); return u.href; };
 const email = (v) => { const s = String(v ?? '').trim().toLowerCase(); if (s.length > 200 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)) throw new Error('email'); return s; };
+// Logos are small pictures only. SVG is refused because it can carry code.
+const logo = (v) => { const s = String(v ?? ''); if (s && (s.length > 200000 || !/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(s))) throw new Error('logo'); return s; };
+const color = (v) => { const s = String(v ?? '').toLowerCase(); if (s && !/^#[0-9a-f]{6}$/.test(s)) throw new Error('color'); return s; };
 export const TABLES = {
-  clients: { name: text(120, 1), plan: text(200), fee: int(1e6), stage: int(4), note: text(1000), active: int(1) },
+  clients: { name: text(120, 1), plan: text(200), fee: int(1e6), stage: int(4), note: text(1000), logo, color, active: int(1) },
   members: { email, name: text(80, 1), role: oneOf('owner', 'staff') },
   approvals: { title: text(160, 1), detail: text(600), url: link(), state: oneOf('open', 'ok', 'change') },
   meters: { label: text(80, 1), unit: text(40, 1), used: int(1e9), included: int(1e9), extra: int(1e9), offers: text(600) },
