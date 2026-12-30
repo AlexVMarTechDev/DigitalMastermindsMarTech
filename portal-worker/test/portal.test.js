@@ -79,3 +79,19 @@ test('work: private tasks stay with the admin, clients only read, project manage
   assert.equal(await go(P, w, { state: 'done' }), 200); assert.equal(await go(P, s, { state: 'done' }), 404); assert.equal(await go(P, w, { private: 1 }), 403);
   assert.equal(await go('maria@spa.com', w, { state: 'todo' }), 403); assert.equal(await go(A, w, { due: 'soon' }), 400);
 });
+test('API usage: admin only, adds up correctly, hides keys and survives a refused key', async () => {
+  const real = globalThis.fetch, calls = [];
+  assert.equal((await hit('maria@spa.com', '/api/usage')).s, 404); assert.equal((await hit('lee@dmmkt.tech', '/api/usage')).s, 404);
+  assert.ok((await hit(A, '/api/usage')).d.live.every((s) => s.off));
+  Object.assign(env, { ELEVENLABS_API_KEY: 'el-secret', ANTHROPIC_ADMIN_KEY: 'an-secret', OPENAI_ADMIN_KEY: 'oa-secret' });
+  const J = (d, status = 200) => new Response(JSON.stringify(d), { status });
+  globalThis.fetch = async (u, o) => { u = String(u); if (u.includes('cloudflareaccess')) return real(u, o); calls.push(u);
+    if (u.includes('elevenlabs')) return J({ tier: 'creator', character_count: 81000, character_limit: 100000, next_character_count_reset_unix: 1799000000 });
+    if (u.includes('openai')) return J({}, 401);
+    return u.includes('page=') ? J({ data: [{ cost: { amount: '100.4' }, group: { model: 'b' } }], has_more: false, data_refreshed_at: '2026-12-29T00:00:00Z' }) : J({ data: [{ cost: { amount: '1250.50' }, group: { model: 'a' } }], has_more: true, next_page: 'p2' }); };
+  const r = await hit(A, '/api/usage'), [e, a, o] = r.d.live;
+  assert.equal(e.used, 81000); assert.equal(a.cents, 1351); assert.deepEqual(a.parts, [{ name: 'a', cents: 1251 }, { name: 'b', cents: 100 }]); assert.match(o.error, /refused/); assert.ok(!JSON.stringify(r.d).includes('secret'));
+  const n = calls.length; await hit(A, '/api/usage'); assert.equal(calls.filter((u) => !u.includes('openai')).length, n - 1);
+  const s = await save('services', '', { name: 'AWS', cost: 1200 }); assert.equal((await hit(A, '/api/usage')).d.services[0].cost, 1200); assert.equal((await hit('lee@dmmkt.tech', '/api/save', { table: 'services', data: { name: 'x' } })).s, 403);
+  assert.equal((await hit(A, '/api/delete', { table: 'services', id: s })).s, 200); globalThis.fetch = real;
+});

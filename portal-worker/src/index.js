@@ -1,6 +1,7 @@
 // DMM client portal. Every request is checked against Cloudflare Access, and every query is
 // limited to the signed-in person's own client.
 import { configured, isAdmin, signedInEmail } from './auth.js';
+import { apiUsage } from './usage.js';
 import { PM, TABLES, ensure } from './schema.js';
 
 const SAFE = {
@@ -46,6 +47,7 @@ async function api(request, env, url, me) {
       const cid = me.admin || me.pm ? url.searchParams.get('id') || '' : me.client;
       return json(await clientData(env, cid, me));
     }
+    if (path === 'usage' && me.admin) return json({ live: await apiUsage(env, url.searchParams.has('fresh')), services: (await env.DB.prepare('SELECT * FROM services ORDER BY name').all()).results });
     throw new Bad('Not found', 404);
   }
   if (request.method !== 'POST') throw new Bad('Not allowed', 405);
@@ -84,7 +86,7 @@ async function api(request, env, url, me) {
   if (!me.admin && !(me.pm && path === 'save' && Object.hasOwn(PM, b.table))) throw new Bad('Not allowed', 403);
   const rules = Object.hasOwn(TABLES, b.table) && TABLES[b.table];
   if (!rules) throw new Bad('Bad request');
-  const top = b.table === 'clients' || b.table === 'team';
+  const top = ['clients', 'team', 'services'].includes(b.table);
   const cid = b.table === 'clients' ? String(b.id || '') : top ? '' : String(b.client || '');
   if (me.pm) {
     if (b.table === 'clients' && !b.id) throw new Bad('Not allowed', 403);
@@ -94,6 +96,7 @@ async function api(request, env, url, me) {
   if (me.pm && b.table === 'work' && b.id && !(await env.DB.prepare('SELECT id FROM work WHERE id = ? AND client_id = ? AND private = 0').bind(String(b.id), cid).first())) throw new Bad('Not found', 404);
   const scope = top ? '' : ' AND client_id = ?';
   if (path === 'delete') {
+    if (b.table === 'services') { await env.DB.prepare('DELETE FROM services WHERE id = ?').bind(String(b.id)).run(); return json({ ok: true }); }
     if (top) throw new Bad('Turn access off instead of deleting it');
     await env.DB.batch([env.DB.prepare(`DELETE FROM ${b.table} WHERE id = ? AND client_id = ?`).bind(String(b.id), cid), log(env, cid, me.email, `Deleted from ${b.table}`)]);
     return json({ ok: true });
@@ -112,7 +115,7 @@ async function api(request, env, url, me) {
       return json({ ok: true, id: b.id });
     }
     if (b.table === 'requests') throw new Bad('Bad request');
-    const need = { clients: ['name'], members: ['email', 'name', 'role'], approvals: ['title'], meters: ['label', 'unit'], files: ['title', 'url'], work: ['title'], invoices: ['title'], team: ['email', 'name'] }[b.table];
+    const need = { clients: ['name'], members: ['email', 'name', 'role'], approvals: ['title'], meters: ['label', 'unit'], files: ['title', 'url'], work: ['title'], invoices: ['title'], team: ['email', 'name'], services: ['name'] }[b.table];
     if (need.some((k) => !(k in set))) throw new Bad('Fill in the required fields');
     const nid = id(), cols = ['id', 'created', ...(scope ? ['client_id'] : []), ...keys];
     await env.DB.prepare(`INSERT INTO ${b.table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(',')})`).bind(nid, now(), ...(scope ? [cid] : []), ...keys.map((k) => set[k])).run();

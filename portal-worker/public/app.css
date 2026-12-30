@@ -176,3 +176,6 @@ section{background:linear-gradient(180deg,#ffffff1c 0,#ffffff0a 64px,#ffffff06 1
 .top h1{border:0;padding:0;justify-content:center;font-size:clamp(20px,2.2vw,28px);font-weight:500}.tools{position:absolute;right:0;top:0}
 .hi{justify-content:center;text-align:center;margin-top:20px}nav{justify-content:safe center}
 @media(max-width:900px){.tools{position:static;order:-1;width:100%;display:flex;justify-content:space-between;align-items:center}.top .logo img{width:min(320px,82vw)}}
+
+/* api usage */
+.ug{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:26px}.ug section{margin-bottom:26px}.us .big{font:500 38px/1.1 Poppins,sans-serif;margin-bottom:12px;font-variant-numeric:tabular-nums}.us .big small{font:400 15px Inter,sans-serif;color:var(--mute)}

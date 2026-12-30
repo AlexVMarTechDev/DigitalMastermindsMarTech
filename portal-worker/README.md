@@ -20,6 +20,10 @@ In the portal, All projects, DMM team, Add project manager. Add the same email t
 
 Each client has a Work tab: tasks grouped by project, nearest deadline first. Admins and project managers edit; clients read. Tasks marked private are sent only to admins.
 
+## API usage
+
+Admins see DMM's own API usage. Add these as **Secrets** on the `dmm-portal` Worker (Settings, Variables and Secrets), never in this repository: `ELEVENLABS_API_KEY` (a key that can read the user's subscription), `ANTHROPIC_ADMIN_KEY` (a Claude Console Admin key), `OPENAI_ADMIN_KEY` (optional). Answers are kept for ten minutes. Other services are typed in by hand.
+
 ## Rules
 
 - No patient or health information. Files are links to your own storage.

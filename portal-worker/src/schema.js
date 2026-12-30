@@ -9,6 +9,8 @@ const SQL = [
   `CREATE TABLE IF NOT EXISTS log (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, who TEXT NOT NULL, what TEXT NOT NULL, created TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS team (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, created TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS work (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, title TEXT NOT NULL, project TEXT NOT NULL DEFAULT '', owner TEXT NOT NULL DEFAULT '', due TEXT NOT NULL DEFAULT '', state TEXT NOT NULL DEFAULT 'todo', private INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS services (id TEXT PRIMARY KEY, name TEXT NOT NULL, cost INTEGER NOT NULL DEFAULT 0, budget INTEGER NOT NULL DEFAULT 0, url TEXT NOT NULL DEFAULT '', created TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS cache (id TEXT PRIMARY KEY, value TEXT NOT NULL, at INTEGER NOT NULL)`,
   ...['work', 'members', 'approvals', 'meters', 'files', 'invoices', 'requests', 'log'].map((t) => `CREATE INDEX IF NOT EXISTS ${t}_client ON ${t} (client_id)`),
 ];
 let ready;
@@ -33,6 +35,7 @@ export const TABLES = {
   invoices: { title: text(160, 1), amount: int(1e9), due: text(10), status: oneOf('due', 'paid'), url: link() },
   requests: { state: oneOf('new', 'done') },
   work: { title: text(200, 1), project: text(80), owner: text(80), due: date, state: oneOf('todo', 'doing', 'wait', 'done'), private: int(1) },
+  services: { name: text(80, 1), cost: int(1e9), budget: int(1e9), url: link() },
   team: { email, name: text(80, 1), active: int(1) },
 };
 // What a DMM project manager may write: progress, work to approve and files. Only the client's owner or an admin records a decision.
