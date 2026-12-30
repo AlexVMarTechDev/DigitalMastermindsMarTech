@@ -20,5 +20,5 @@ database_name = "dmm-portal"
 # DMM staff who can see and edit every client. Comma separated.
 ADMIN_EMAILS = "alex@dmmkt.tech"
 # From Cloudflare Zero Trust. Neither is a secret. Until both are set, the portal stays closed.
-TEAM_DOMAIN = ""   # https://<team>.cloudflareaccess.com
-POLICY_AUD = ""    # Access application "Application Audience (AUD) Tag"
+TEAM_DOMAIN = "https://royal-leaf-6466.cloudflareaccess.com"   # https://<team>.cloudflareaccess.com
+POLICY_AUD = "245037b2f0e6e0d1c3fb2c5b34c797fb6146ba486012d577a85590e82c07fa7a"    # Access application "Application Audience (AUD) Tag"
