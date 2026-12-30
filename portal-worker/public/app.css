@@ -179,3 +179,20 @@ section{background:linear-gradient(180deg,#ffffff1c 0,#ffffff0a 64px,#ffffff06 1
 
 /* api usage */
 .ug{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:26px}.ug section{margin-bottom:26px}.us .big{font:500 38px/1.1 Poppins,sans-serif;margin-bottom:12px;font-variant-numeric:tabular-nums}.us .big small{font:400 15px Inter,sans-serif;color:var(--mute)}
+
+.pjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.pj{display:grid;gap:8px;text-align:left;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;cursor:pointer;min-height:0}
+.pj:hover{border-color:#c9b6f566}.pj.on{border-color:var(--v);box-shadow:0 0 0 1px var(--v) inset,0 10px 30px #7c3aed33}
+.pj .pn{font-weight:600}.pj .pd{font-size:13px}
+.kb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
+.kcol{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:14px;scroll-snap-align:start;min-height:120px}
+.kcol h3{display:flex;align-items:center;gap:8px;font-size:15px;text-transform:capitalize;margin-bottom:12px}.kcol h3 i{width:10px;height:10px;border-radius:50%;flex:none}.kcol h3 .due{margin-left:auto}
+.kcol ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.kc{background:#ffffff0f;border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.kc a{color:var(--ink);text-decoration:none;font-weight:500;font-size:14.5px}.kc a:hover{text-decoration:underline}
+.kc small{display:block;color:var(--mute);font-size:12.5px;margin-top:3px}
+.km{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:12.5px}.km .due,.km .late{font-size:12.5px}
+.pr{padding:1px 8px;border-radius:999px;font-weight:600;font-size:11.5px}.pr.urgent{background:#ff92a533;color:var(--bad)}.pr.high{background:#ffbd7a33;color:var(--warn)}
+.av{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;background:#7c3aed;color:#fff;font-size:10px;font-weight:600;margin-left:auto}.av+.av{margin-left:-6px}
+@media (max-width:700px){.kb{grid-auto-columns:82%}}
+[data-look=light] .kc{background:#fff}[data-look=light] .pj.on{box-shadow:0 0 0 1px var(--v) inset,0 10px 30px #6d28d922}

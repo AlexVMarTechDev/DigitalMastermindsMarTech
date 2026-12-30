@@ -24,6 +24,10 @@ Each client has a Work tab: tasks grouped by project, nearest deadline first. Ad
 
 Admins see DMM's own API usage. Add these as **Secrets** on the `dmm-portal` Worker (Settings, Variables and Secrets), never in this repository: `ELEVENLABS_API_KEY` (a key that can read the user's subscription), `ANTHROPIC_ADMIN_KEY` (a Claude Console Admin key), `OPENAI_ADMIN_KEY` (optional). Answers are kept for ten minutes. Other services are typed in by hand.
 
+## Board
+
+Admins see a Board tab: every project (ClickUp list) in the DMM space with its progress and dates, and its tasks in columns by status, live from ClickUp. Add a ClickUp personal token (ClickUp, Settings, Apps, API Token) as the Worker **Secret** `CLICKUP_TOKEN`. To show another space, set `CLICKUP_SPACE_ID`. The board is kept for two minutes; Check again asks ClickUp at once. Tasks are read only here; edit them in ClickUp.
+
 ## Rules
 
 - No patient or health information. Files are links to your own storage.

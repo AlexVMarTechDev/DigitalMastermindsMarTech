@@ -2,6 +2,7 @@
 // limited to the signed-in person's own client.
 import { configured, isAdmin, signedInEmail } from './auth.js';
 import { apiUsage } from './usage.js';
+import { board } from './clickup.js';
 import { PM, TABLES, ensure } from './schema.js';
 
 const SAFE = {
@@ -47,6 +48,7 @@ async function api(request, env, url, me) {
       const cid = me.admin || me.pm ? url.searchParams.get('id') || '' : me.client;
       return json(await clientData(env, cid, me));
     }
+    if (path === 'board' && me.admin) return json(await board(env, url.searchParams.has('fresh')));
     if (path === 'usage' && me.admin) return json({ live: await apiUsage(env, url.searchParams.has('fresh')), services: (await env.DB.prepare('SELECT * FROM services ORDER BY name').all()).results });
     throw new Bad('Not found', 404);
   }
