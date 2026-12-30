@@ -18,12 +18,12 @@
       offer: 'Add more conversations',
       approvals: [['New-client welcome series', 'Follow-up agent draft'], ['Program FAQ wording', 'No medical claims, checked']],
       convs: [['Chat', 'Which program is right for better sleep?', 'hot', 'Consult offered'], ['Text', 'Can I pause my membership for a month?', 'ok', 'Paused'], ['Call', 'Do you take walk-ins on Sunday?', 'ok', 'Answered'], ['Chat', 'What does the first visit include?', 'ok', 'Booked'], ['Chat', 'Is this right for me with a knee injury?', 'wait', 'Handed to your team'], ['Text', 'Can I bring a friend to class?', 'ok', 'Answered']] },
-    'real-estate': { label: 'Real Estate', biz: 'Harbor Realty Group', agents: ['Lead response', 'Showings', 'Tenant requests'],
-      kpis: [['New leads', 214, ''], ['Showings booked', 38, ''], ['Avg. first response', 48, 's'], ['Repair requests sorted', 27, '']],
-      usage: [['AI conversations', 1104, 1200], ['Staged listing photos', 61, 80], ['Voice minutes', 530, 720]],
+    'real-estate': { label: 'Realtors & Property Mgmt', biz: 'Harbor Realty & Property Management', agents: ['Lead response', 'Showings', 'Tenant requests', 'Rent reminders'],
+      kpis: [['New buyer and renter leads', 214, ''], ['Showings booked', 38, ''], ['Avg. first response', 48, 's'], ['Maintenance requests sorted', 27, '']],
+      usage: [['AI conversations', 1104, 1200], ['Tenant messages', 386, 600], ['Staged listing photos', 61, 80], ['Voice minutes', 530, 720]],
       offer: 'Move up to more conversations',
-      approvals: [['Open house follow-up email', 'Lead agent draft'], ['Listing description: 14 Elm St', 'AI-assisted, labeled']],
-      convs: [['Chat', 'Is the 2-bedroom on Elm still available?', 'hot', 'Showing offered'], ['Text', 'Can I see the condo Saturday at 11?', 'ok', 'Showing booked'], ['Call', 'My kitchen sink is leaking', 'wait', 'Urgent, sent to manager'], ['Chat', 'Do you allow pets in the Maple units?', 'ok', 'Answered'], ['Text', 'We are pre-approved, what is next?', 'hot', 'Agent notified'], ['Chat', 'When is rent due this month?', 'ok', 'Answered']] },
+      approvals: [['Lease renewal reminders to 32 tenants', 'Rent reminders agent draft'], ['Open house follow-up email', 'Lead response agent draft'], ['Listing description: 14 Elm St', 'AI-assisted, labeled']],
+      convs: [['Chat', 'Is the 2-bedroom on Elm still available?', 'hot', 'Showing offered'], ['Text', 'My kitchen sink is leaking', 'wait', 'Urgent, sent to maintenance'], ['Text', 'Can I see the condo Saturday at 11?', 'ok', 'Showing booked'], ['Chat', 'Can I renew my lease early?', 'ok', 'Renewal sent'], ['Call', 'We are pre-approved, what is next?', 'hot', 'Agent notified'], ['Chat', 'Do you allow pets in the Maple units?', 'ok', 'Answered'], ['Text', 'When is rent due this month?', 'ok', 'Answered'], ['Call', 'What would my house list for?', 'hot', 'Valuation booked'], ['Text', 'The hallway light is out in building B', 'wait', 'Work order created']] },
     architects: { label: 'Architects', biz: 'Linea Design Studio', agents: ['Project intake', 'Scheduling', 'Follow-up'],
       kpis: [['Project inquiries', 41, ''], ['Consultations booked', 12, ''], ['Briefs completed', 18, ''], ['Concept renders', 34, '']],
       usage: [['AI conversations', 290, 400], ['Concept renders', 34, 40], ['Staged room images', 22, 60]],
@@ -49,11 +49,14 @@
       approvals: [['Grand opening post: location 7', 'Content agent draft'], ['Holiday hours, all locations', 'Ready to publish']],
       convs: [['Chat', 'What time does the Clifton location close?', 'ok', 'Answered'], ['Text', 'Do you offer pickup and delivery?', 'hot', 'Signup offered'], ['Call', 'Are prices the same at every location?', 'ok', 'Answered'], ['Chat', 'I left a jacket at the Nutley store', 'wait', 'Sent to the location'], ['Chat', 'Can I book a pickup tomorrow?', 'ok', 'Booked']] }
   };
-  var ORDER = ['med-spas', 'health-wellness', 'real-estate', 'architects', 'home-services', 'cpas', 'franchises'];
+  var ORDER = ['real-estate', 'med-spas', 'health-wellness', 'architects', 'home-services', 'cpas', 'franchises'];
   var HOURS = ['6a', '8a', '10a', '12p', '2p', '4p', '6p', '8p', '10p', '12a'];
 
   var css = '.pd{--pbg:#0d0a18;--pr:#ffffff0d;--pl:#c9b6f529;--pi:#f6f2ff;--pm:#b8aad6;--pv:#c9b6f5;--pok:#7be3b4;--pw:#ffbd7a;--ph:#ff92a5;border-radius:24px;border:1px solid var(--pl);background:radial-gradient(70% 60% at 100% 0,#7c3aed40,#7c3aed00 60%),radial-gradient(60% 50% at 0 100%,#d946ef1f,#d946ef00 60%),var(--pbg);color:var(--pi);padding:20px;box-shadow:0 30px 70px rgba(23,19,33,.28),inset 0 1px 0 #ffffff24;font:15px/1.45 Inter,system-ui,sans-serif;text-align:left;transition:background .4s,color .4s}' +
     '.pd[data-look=light]{--pbg:#fbf9ff;--pr:#f3edfe;--pl:#6d28d924;--pi:#171321;--pm:#5b4f73;--pv:#6d28d9;--pok:#08704a;--pw:#994200;--ph:#b3203a;box-shadow:0 30px 70px rgba(76,29,149,.16),inset 0 1px 0 #fff;background:radial-gradient(70% 60% at 100% 0,#c9b6f566,#c9b6f500 60%),var(--pbg)}' +
+    '.pd{position:relative;overflow:hidden;isolation:isolate}.pd>*{position:relative;z-index:1}.pd>.pd-lines{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}' +
+    '.pd-lines path{fill:none;stroke:var(--pv);stroke-width:1.2;opacity:.16}.pd-lines .go{stroke:url(#pdGlow);stroke-width:2.2;opacity:.9;stroke-dasharray:14 86;animation:pdRun 9s linear infinite}.pd-lines .go.b{animation-duration:13s;animation-delay:-4s}.pd-lines .go.c{animation-duration:11s;animation-delay:-7s;animation-direction:reverse}' +
+    '@keyframes pdRun{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}.pd[data-look=light] .pd-lines path{opacity:.22}.pd[data-look=light] .pd-lines .go{opacity:.7}' +
     '.pd-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}.pd-bar .pd-lbl{font:600 11px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--pm);margin-right:2px}' +
     '.pd-vs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 1 360px;padding:2px}.pd-vs::-webkit-scrollbar{display:none}' +
     '.pd button{font:500 13.5px/1 Inter,sans-serif;cursor:pointer;color:var(--pi);background:var(--pr);border:1px solid var(--pl);border-radius:999px;padding:9px 14px;white-space:nowrap;min-height:38px;transition:background .2s,border-color .2s,color .2s,box-shadow .2s}' +
@@ -86,7 +89,7 @@
 
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var fmt = function (n, u) { return u === '$' ? '$' + Math.round(n).toLocaleString('en-US') : Math.round(n).toLocaleString('en-US') + (u === 's' ? ' sec' : u === '%' ? '%' : ''); };
-  var S = { v: 'med-spas', tab: 'overview', look: 'dark', data: null, bars: null, feed: [], pool: 0, ok: {} };
+  var S = { v: 'real-estate', tab: 'overview', look: 'dark', data: null, bars: null, feed: [], pool: 0, ok: {} };
 
   function load(v) {
     var d = V[v]; S.v = v; S.ok = {};
@@ -113,10 +116,14 @@
       '<p class="pd-note">Nothing goes out to your clients until you approve it.</p></div>';
   }
 
+var LINES = '<svg class="pd-lines" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="pdGlow" x1="0" x2="1"><stop offset="0" stop-color="#c9b6f5" stop-opacity="0"/><stop offset=".5" stop-color="#e9d5ff"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></linearGradient></defs>' +
+    ['M-50 620C250 470 520 700 820 520S1150 260 1260 330', 'M-60 210C220 120 430 330 700 250S1080 40 1260 120', 'M-40 760C300 640 640 820 940 690S1180 560 1260 600', 'M180 -40C260 200 140 420 300 640S520 860 600 900'].map(function (d, i) {
+      return '<path d="' + d + '" pathLength="100"/>' + (i < 3 ? '<path class="go ' + ['a', 'b', 'c'][i] + '" d="' + d + '" pathLength="100"/>' : '');
+    }).join('') + '</svg>';
   function draw() {
     var d = S.data, tabs = [['overview', 'Overview'], ['convs', 'Conversations'], ['usage', 'Usage'], ['approvals', 'Approvals']];
     var body = { overview: overview, convs: convs, usage: usage, approvals: approvals }[S.tab]();
-    root.innerHTML = '<div class="pd" data-look="' + S.look + '">' +
+    root.innerHTML = '<div class="pd" data-look="' + S.look + '">' + LINES +
       '<div class="pd-bar"><span class="pd-lbl">See it for</span><div class="pd-vs" role="group" aria-label="Choose an industry">' + ORDER.map(function (k) { return '<button type="button" data-v="' + k + '" aria-pressed="' + (k === S.v) + '">' + esc(V[k].label) + '</button>'; }).join('') + '</div>' +
       '<div class="pd-look" role="group" aria-label="Portal theme"><button type="button" data-look="dark" aria-pressed="' + (S.look === 'dark') + '">Dark</button><button type="button" data-look="light" aria-pressed="' + (S.look === 'light') + '">Light</button></div></div>' +
       '<div class="pd-head"><div><h4>' + esc(d.biz) + '</h4><small>Sample client portal</small><div class="pd-agents">' + d.agents.map(function (a) { return '<span>' + esc(a) + ' agent</span>'; }).join('') + '</div></div><span class="pd-live"><i></i>' + (reduce ? 'Demo' : 'Live demo') + '</span></div>' +
