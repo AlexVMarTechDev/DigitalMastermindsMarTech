@@ -1,0 +1,19 @@
+# DMM client portal: portal.dmmkt.tech
+
+A Cloudflare Worker with a D1 database, behind Cloudflare Access. Clients sign in with an emailed code. Owners approve work, see billing and ask for more usage. Team members see progress, files and usage. DMM staff (`ADMIN_EMAILS`) manage every client.
+
+## Install (once)
+
+1. **Worker:** Cloudflare, Workers & Pages, Create, Import a repository, pick this repository. Name `dmm-portal`, root directory `portal-worker`, build command `npm test`, deploy command `npx wrangler deploy`. The first deploy creates the database and the address `portal.dmmkt.tech`. The portal shows "opens soon" until step 3.
+2. **Sign-in:** Zero Trust, Integrations, Identity providers, add **One-time PIN**. Then Access controls, Applications, add a self-hosted application for `portal.dmmkt.tech` (whole domain, no path). Add an Allow policy that lists `alex@dmmkt.tech` and each client's email. Don't use "Everyone": each person who signs in counts toward the plan's user limit.
+3. **Connect them:** put the team address (`https://<team>.cloudflareaccess.com`) in `TEAM_DOMAIN` and the application's AUD tag in `POLICY_AUD` in `wrangler.toml`, then push. Neither is a secret.
+
+## Add a client
+
+In the portal, add the client, then the person under People. Add the same email to the Access policy.
+
+## Rules
+
+- No patient or health information. Files are links to your own storage.
+- Requests for more usage don't charge anyone. DMM confirms, then adds an invoice with a payment link.
+- Tests: `npm test`.

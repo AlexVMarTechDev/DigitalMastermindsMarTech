@@ -1,0 +1,24 @@
+name = "dmm-portal"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+
+routes = [{ pattern = "portal.dmmkt.tech", custom_domain = true }]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+# Left without an id on purpose: the first deploy creates the database and later deploys keep using it.
+[[d1_databases]]
+binding = "DB"
+database_name = "dmm-portal"
+
+[vars]
+# DMM staff who can see and edit every client. Comma separated.
+ADMIN_EMAILS = "alex@dmmkt.tech"
+# From Cloudflare Zero Trust. Neither is a secret. Until both are set, the portal stays closed.
+TEAM_DOMAIN = ""   # https://<team>.cloudflareaccess.com
+POLICY_AUD = ""    # Access application "Application Audience (AUD) Tag"

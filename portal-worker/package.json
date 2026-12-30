@@ -1,0 +1,14 @@
+{
+  "name": "dmm-portal",
+  "version": "1.0.0",
+  "description": "DMM client portal at portal.dmmkt.tech (Cloudflare Worker, D1 and Access)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "deploy": "wrangler deploy",
+    "check": "wrangler deploy --dry-run --outdir=.wrangler/dry"
+  },
+  "dependencies": { "jose": "^6.1.0" },
+  "devDependencies": { "wrangler": "^4.169.0" }
+}
