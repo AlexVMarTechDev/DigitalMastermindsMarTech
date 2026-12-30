@@ -14,7 +14,7 @@ export const TIERS = {
     id: 'foundation',
     name: 'Foundation',
     tagline: 'Establish a presence',
-    ai: { setup: 1500, monthly: 800 },
+    ai: { setup: 1500, monthly: 875 },
     dm: { setup: 2500, monthly: 1500 },
     conversations: 400,
     diagnosis: 'A focused look at how potential clients reach you today',

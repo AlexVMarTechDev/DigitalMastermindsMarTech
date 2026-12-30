@@ -44,7 +44,7 @@ test('knowledge base keeps the brand rules', () => {
   assert.match(DEFAULT_SYSTEM_PROMPT, /Never say, write or spell out any phone number/);
   assert.match(DEFAULT_SYSTEM_PROMPT, /info@dmmkt\.tech/);
   assert.match(DEFAULT_SYSTEM_PROMPT, /support@dmmkt\.tech/);
-  assert.match(DEFAULT_SYSTEM_PROMPT, /starting at \$800–\$2,300 per month/);
+  assert.match(DEFAULT_SYSTEM_PROMPT, /starting at \$875–\$2,375 per month/);
   assert.match(DEFAULT_SYSTEM_PROMPT, /starting at \$1,800–\$4,300 per month/);
   assert.match(DEFAULT_SYSTEM_PROMPT, /starting at \$3,500–\$7,500 per month/);
   assert.match(DEFAULT_SYSTEM_PROMPT, /Growth for a franchise starts at \$2,160–\$5,160/);
@@ -53,7 +53,7 @@ test('knowledge base keeps the brand rules', () => {
 });
 
 test('ranges match the calculator, with industry multipliers', () => {
-  assert.deepEqual(rangesFor('foundation', 'med-spas'), { monthly: [800, 2300], setup: [1500, 4000], factor: 1 });
+  assert.deepEqual(rangesFor('foundation', 'med-spas'), { monthly: [875, 2375], setup: [1500, 4000], factor: 1 });
   assert.deepEqual(rangesFor('full', 'franchises').monthly, [4200, 9000]);
   assert.deepEqual(rangesFor('growth', 'health-wellness').setup, [2850, 6175]);
   assert.deepEqual(rangesFor('foundation', 'real-estate'), { monthly: [875, 2375], setup: [1600, 4100], factor: 1 });
