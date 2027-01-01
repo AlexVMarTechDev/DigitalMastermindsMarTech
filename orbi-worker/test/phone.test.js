@@ -42,3 +42,14 @@ test('old calls are deleted, and the prompt carries the shared knowledge and the
   await purgeCalls(env, NOW + 366 * 864e5); assert.equal(s.prepare('SELECT COUNT(*) n FROM messages').get().n, 0);
   const p = phonePrompt('Ava'); assert.match(p, /You are an AI/); assert.match(p, /Lead Response Agent/); assert.match(p, /Foundation/);
 });
+test('texting: only a clear yes with a US number is recorded, with the exact words, once', async () => {
+  const { WORDS, e164 } = await import('../src/texting.js'), fs = await import('node:fs');
+  assert.equal(e164('(973) 555-0100'), '+19735550100'); for (const x of ['', '123', '+44 20 7946 0958', '073 555 0100']) assert.equal(e164(x), '');
+  const post = (b, origin = 'https://dmmkt.tech') => worker.fetch(new Request('https://dmmkt.tech/api/orbi/texting', { method: 'POST', body: JSON.stringify(b), headers: { Origin: origin } }), { ...env, ALLOWED_ORIGINS: 'https://dmmkt.tech' }, { waitUntil() {} }).then((r) => r.status);
+  assert.equal(await post({ agree: true, phone: '973-555-0100', email: 'K@x.com', page: '/customer-calculator' }), 200);
+  for (const b of [{ agree: 'true', phone: '973-555-0100' }, { phone: '973-555-0100' }, { agree: true, phone: '5' }]) assert.equal(await post(b), 400); assert.equal(await post({ agree: true, phone: '973-555-0100' }, 'https://evil.com'), 403);
+  for (const [id, f] of [['t1', { ok_to_text: true, phone: '973 555 0111' }], ['t1', { ok_to_text: true, phone: '973 555 0111' }], ['t2', { ok_to_text: false, phone: '973 555 0112' }], ['t3', { ok_to_text: true, phone: '' }]]) { const raw = ev(id, 'ag_spa', f); await run('call', raw, { 'ElevenLabs-Signature': sig(raw) }); }
+  const rows = s.prepare('SELECT client_id, phone, source, words FROM text_consent ORDER BY phone').all().map((r) => ({ ...r }));
+  assert.deepEqual(rows, [{ client_id: 'dmm', phone: '+19735550100', source: 'form', words: WORDS.form.text }, { client_id: 'spa', phone: '+19735550111', source: 'call', words: WORDS.call.text }]);
+  assert.ok(fs.readFileSync(new URL('../../customer-calculator.html', import.meta.url), 'utf8').includes(WORDS.form.text)); assert.ok(phonePrompt('Ava').includes(WORDS.call.text));
+});

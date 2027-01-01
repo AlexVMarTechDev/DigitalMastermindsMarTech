@@ -7,6 +7,7 @@
 
 import { HubSpot } from './hubspot.js';
 import { normalizeVertical } from './pricing.js';
+import { saveConsent } from './texting.js';
 import { BadRequest } from './validate.js';
 
 const ZONE = 'America/New_York';
@@ -67,7 +68,7 @@ export function readCall(d) {
     name: str(field(d, 'name'), 120), email: EMAIL.test(email) ? email : '', company: str(field(d, 'company'), 160),
     phone: str(call.external_number || vars.system__caller_id || field(d, 'phone'), 40),
     reason: str(field(d, 'reason'), 300), booked: str(field(d, 'appointment'), 160), vertical: normalizeVertical(str(field(d, 'industry'), 40)),
-    consent: yes(field(d, 'ok_to_contact')), summary: str((d.analysis || {}).transcript_summary, 2000),
+    texts: yes(field(d, 'ok_to_text')) && str(field(d, 'phone') || call.external_number || vars.system__caller_id, 40), consent: yes(field(d, 'ok_to_contact')), summary: str((d.analysis || {}).transcript_summary, 2000),
     secs: Math.max(0, Math.round(Number(meta.call_duration_secs) || 0)),
     created: new Date((Number(meta.start_time_unix_secs) || Date.now() / 1000) * 1000).toISOString(),
     body: JSON.stringify((Array.isArray(d.transcript) ? d.transcript : []).filter((t) => t && t.message).map((t) => ({ who: t.role === 'user' ? 'caller' : 'us', text: str(t.message, 1500) })).slice(0, 200)),
@@ -98,6 +99,7 @@ export async function phone(request, env, ctx, json, deps = {}) {
     const line = await env.PORTAL_DB.prepare('SELECT client_id FROM lines WHERE agent = ?').bind(c.agent).first();
     if (!line) { console.warn('phone: call from an agent that is not connected to a client'); return json({ ok: true, filed: false }); }
     const r = await env.PORTAL_DB.prepare("INSERT INTO messages (id, client_id, channel, name, email, phone, company, reason, booked, summary, body, secs, created) VALUES (?,?,'call',?,?,?,?,?,?,?,?,?,?) ON CONFLICT (id) DO NOTHING").bind(c.id, line.client_id, c.name, c.email, c.phone, c.company, c.reason, c.booked, c.summary, c.body, c.secs, c.created).run();
+    if (r.meta.changes && c.texts) await saveConsent(env, { client: line.client_id, phone: c.texts, email: c.email, source: 'call', page: c.id, id: 'call:' + c.id });
     // Only DMM's own callers go to DMM's HubSpot, and only when they agreed to be contacted.
     if (r.meta.changes && line.client_id === 'dmm' && c.email && c.consent && env.HUBSPOT_TOKEN) ctx.waitUntil(toHubSpot(env, c, f).catch((x) => console.error('phone hubspot', x.message)));
     return json({ ok: true, filed: true });

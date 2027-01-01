@@ -5,6 +5,7 @@ import { synthesize, voiceProviders } from './tts.js';
 import { canListen, transcribe } from './stt.js';
 import { submitLead } from './lead.js';
 import { phone, purgeCalls } from './phone.js';
+import { e164, saveConsent } from './texting.js';
 import { AI_RATES, NICHE, TIERS, VERTICALS, normalizeTier, normalizeVertical } from './pricing.js';
 import { allow, clientIp, issueSession, verifySession, verifyTurnstile } from './security.js';
 import { BadRequest, cleanLead, cleanMessages } from './validate.js';
@@ -107,6 +108,14 @@ async function route(request, env, ctx) {
       country: request.cf && request.cf.country, userAgent: request.headers.get('User-Agent'),
     }).catch((e) => console.error('log session', e.message)));
     return json({ token: s.token, expiresIn: s.expiresIn });
+  }
+
+  if (path === '/api/orbi/texting') {
+    if (!(await allow(env.RL_LEAD, `texting:${ip}`))) return tooMany();
+    const b = await readJson(request);
+    if (b.agree !== true || !e164(b.phone)) throw new BadRequest('A US mobile number and a yes are required.');
+    await saveConsent(env, { client: 'dmm', phone: b.phone, email: b.email || '', source: 'form', page: b.page || '' });
+    return json({ ok: true });
   }
 
   const session = await requireSession(request, env);
