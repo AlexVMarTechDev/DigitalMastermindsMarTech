@@ -99,3 +99,13 @@ test('ClickUp board: admin only, off until a token is set', async () => {
   assert.equal((await hit('maria@spa.com', '/api/board')).s, 404); assert.equal((await hit('lee@dmmkt.tech', '/api/board')).s, 404);
   assert.deepEqual((await hit(A, '/api/board')).d, { off: true });
 });
+test('messages: each client sees only its own, project managers see none, staff cannot delete', async () => {
+  await save('lines', c1, { label: 'Main line', agent: 'agent_spa1' }); assert.equal((await hit(A, '/api/save', { table: 'lines', client: c2, data: { label: 'x', agent: 'agent_spa1' } })).s, 409);
+  for (const [i, c] of [['m-spa', c1], ['m-arch', c2]]) await env.DB.prepare("INSERT INTO messages (id, client_id, channel, name, body, created) VALUES (?,?,'call','Kim','[{\"who\":\"caller\",\"text\":\"Hi\"}]','2026-12-31')").bind(i, c).run();
+  const r = (await hit('dana@spa.com', '/api/client')).d; assert.deepEqual(r.messages.map((m) => m.id), ['m-spa']); assert.equal(r.messages[0].body, undefined); assert.equal(r.lines[0].agent, undefined);
+  assert.equal((await hit('dana@spa.com', '/api/message?id=m-spa')).d.body[0].text, 'Hi'); assert.equal((await hit('dana@spa.com', '/api/message?id=m-arch')).s, 404);
+  await save('team', '', { email: 'sam@dmmkt.tech', name: 'Sam', active: 1 }); const P = 'sam@dmmkt.tech', p = (await hit(P, '/api/client?id=' + c1)).d; assert.equal(p.messages, undefined); assert.equal(p.lines, undefined); assert.equal((await hit(P, '/api/message?id=m-spa')).s, 404); assert.equal((await hit(P, '/api/me')).d.clients[0].messages, undefined); assert.notEqual((await hit(P, '/api/message', { id: 'm-spa', state: 'done' })).s, 200);
+  const go = (who, id, state) => hit(who, '/api/message', { id, state }).then((x) => x.s);
+  assert.equal(await go('dana@spa.com', 'm-arch', 'done'), 404); assert.equal(await go('dana@spa.com', 'm-spa', 'delete'), 403); assert.equal(await go('dana@spa.com', 'm-spa', 'done'), 200); assert.equal(await go('maria@spa.com', 'm-spa', 'delete'), 200);
+  assert.equal((await hit(A, '/api/me')).d.clients.find((c) => c.id === c2).messages, 1); assert.equal((await hit('dana@spa.com', '/api/save', { table: 'lines', client: c1, data: { label: 'x', agent: 'agent_x1' } })).s, 403);
+});

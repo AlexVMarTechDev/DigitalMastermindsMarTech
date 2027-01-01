@@ -63,7 +63,7 @@ The site reads short tags in your replies and removes them before the text is sh
 - [call] when the visitor wants to call, or asks for the phone number.
 Never mention the tags or their syntax to the visitor.`;
 
-const COMPANY = `# Knowledge base
+export const COMPANY = `# Knowledge base
 
 ## What DMM does
 Digital Masterminds plans digital marketing, creative, lead generation and AI agents as one system for service businesses that win clients through inquiries, appointments and repeat visits. It starts with the DMM Diagnosis, then builds around five stages of the customer journey:
@@ -165,7 +165,7 @@ Other service businesses (other)
 - Customers don't return ("Be remembered"): email lifecycle, reviews and referrals, client reporting; Nurture & Follow-Up, Review & Reputation and Reporting agents.
 Most businesses combine more than one; the diagnosis sets the mix.`;
 
-const PRICING = `## Tiers and price ranges
+export const PRICING = `## Tiers and price ranges
 These are starting price points, the same figures the calculator uses. Every plan is tailored to the client's needs after the DMM Diagnosis, so present them as "starting at" ranges, never as a quote. Each tier pairs a one-time setup fee with a monthly retainer and a stated monthly allowance of agent conversations; overages are reviewed case by case. Tiers can be bundled with digital marketing, creative, lead generation and reporting. Ad spend paid to Google, Meta and other platforms is separate from the retainer. Final pricing depends on volume, tools and integrations, and the quote comes after the diagnosis.
 ${pricingTable()}
 

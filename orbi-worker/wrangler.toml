@@ -25,12 +25,19 @@ AUTO_OPEN_VERTICAL_PAGES = "false"  # open question: "true" opens Hermi on verti
 
 # Secrets (set with `npx wrangler secret put NAME`, never in this file):
 #   ANTHROPIC_API_KEY, HUBSPOT_TOKEN, TURNSTILE_SECRET, SESSION_SECRET,
+#   ELEVENLABS_WEBHOOK_SECRET, PHONE_TOOL_KEY (the phone receptionist),
 #   VOICESTUDIO_API_KEY (the server's OMNIVOICE_API_KEY), ELEVENLABS_API_KEY
 
 # Optional: override the system prompt without a deploy (key "system_prompt").
 # [[kv_namespaces]]
 # binding = "ORBI_KV"
 # id = "<kv namespace id>"
+
+# The client portal's database, where finished phone calls are filed.
+[[d1_databases]]
+binding = "PORTAL_DB"
+database_name = "dmm-portal"
+database_id = "fca6a231-ca01-46be-b8d6-d26e061920e2"
 
 # Phase 3: conversation logs and analytics.
 # [[d1_databases]]

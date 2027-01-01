@@ -11,7 +11,9 @@ const SQL = [
   `CREATE TABLE IF NOT EXISTS work (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, title TEXT NOT NULL, project TEXT NOT NULL DEFAULT '', owner TEXT NOT NULL DEFAULT '', due TEXT NOT NULL DEFAULT '', state TEXT NOT NULL DEFAULT 'todo', private INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS services (id TEXT PRIMARY KEY, name TEXT NOT NULL, cost INTEGER NOT NULL DEFAULT 0, budget INTEGER NOT NULL DEFAULT 0, url TEXT NOT NULL DEFAULT '', created TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS cache (id TEXT PRIMARY KEY, value TEXT NOT NULL, at INTEGER NOT NULL)`,
-  ...['work', 'members', 'approvals', 'meters', 'files', 'invoices', 'requests', 'log'].map((t) => `CREATE INDEX IF NOT EXISTS ${t}_client ON ${t} (client_id)`),
+  `CREATE TABLE IF NOT EXISTS lines (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, agent TEXT NOT NULL UNIQUE, label TEXT NOT NULL, created TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, client_id TEXT NOT NULL, channel TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', company TEXT NOT NULL DEFAULT '', reason TEXT NOT NULL DEFAULT '', booked TEXT NOT NULL DEFAULT '', summary TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '[]', secs INTEGER NOT NULL DEFAULT 0, state TEXT NOT NULL DEFAULT 'new', created TEXT NOT NULL)`,
+  ...['lines', 'messages', 'work', 'members', 'approvals', 'meters', 'files', 'invoices', 'requests', 'log'].map((t) => `CREATE INDEX IF NOT EXISTS ${t}_client ON ${t} (client_id)`),
 ];
 let ready;
 export const ensure = (db) => (ready ||= db.batch(SQL.map((s) => db.prepare(s))).catch((e) => { ready = null; throw e; }));
@@ -36,6 +38,7 @@ export const TABLES = {
   requests: { state: oneOf('new', 'done') },
   work: { title: text(200, 1), project: text(80), owner: text(80), due: date, state: oneOf('todo', 'doing', 'wait', 'done'), private: int(1) },
   services: { name: text(80, 1), cost: int(1e9), budget: int(1e9), url: link() },
+  lines: { label: text(80, 1), agent: (v) => { const s = String(v ?? '').trim(); if (!/^[A-Za-z0-9_-]{6,120}$/.test(s)) throw new Error('agent'); return s; } },
   team: { email, name: text(80, 1), active: int(1) },
 };
 // What a DMM project manager may write: progress, work to approve and files. Only the client's owner or an admin records a decision.

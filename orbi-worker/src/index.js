@@ -4,6 +4,7 @@ import { streamChat } from './chat.js';
 import { synthesize, voiceProviders } from './tts.js';
 import { canListen, transcribe } from './stt.js';
 import { submitLead } from './lead.js';
+import { phone, purgeCalls } from './phone.js';
 import { AI_RATES, NICHE, TIERS, VERTICALS, normalizeTier, normalizeVertical } from './pricing.js';
 import { allow, clientIp, issueSession, verifySession, verifyTurnstile } from './security.js';
 import { BadRequest, cleanLead, cleanMessages } from './validate.js';
@@ -76,6 +77,8 @@ async function route(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '');
   const ip = clientIp(request);
+
+  if (path.startsWith('/api/orbi/phone/')) return phone(request, env, ctx, json); // called by ElevenLabs, with its own checks
 
   if (request.method === 'GET' && path === '/api/orbi/config') {
     return json({
@@ -214,6 +217,6 @@ export default {
   },
 
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(purgeOld(env));
+    ctx.waitUntil(Promise.allSettled([purgeOld(env), purgeCalls(env)]));
   },
 };

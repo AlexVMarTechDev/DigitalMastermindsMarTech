@@ -95,6 +95,18 @@ VoiceStudio is licensed under AGPL-3.0 and adds an AI watermark to its audio. Ca
 - **Open Hermi automatically on vertical pages:** set `AUTO_OPEN_VERTICAL_PAGES = "true"`. By default Hermi shows a short prompt bubble and waits for a click.
 - **Model:** `CLAUDE_MODEL` (default `claude-sonnet-5-5`, chosen for cost; `claude-opus-5-5` is the stronger, pricier option) and `CLAUDE_EFFORT` (default `low`, which keeps replies quick for chat).
 
+## Phone receptionist
+
+ElevenLabs answers the phone. This Worker gives the receptionist open times, books in HubSpot, and files each finished call in the client portal (Messages).
+
+1. `npm run phone-prompt -- Ava` prints her first line, instructions and the fields to collect. Create an agent in ElevenLabs with them.
+2. Add two webhook tools, both POST, with the header `X-Phone-Key` set to the `PHONE_TOOL_KEY` secret: `get_open_times` at `/api/orbi/phone/times` (no fields) and `book_meeting` at `/api/orbi/phone/book` (`first_name`, `last_name`, `email`, `start`).
+3. Add a post-call transcription webhook to `https://dmmkt.tech/api/orbi/phone/call` and save its secret as `ELEVENLABS_WEBHOOK_SECRET`.
+4. In the portal, open the client, Messages, Connect a phone agent, and paste the agent's id. Calls from an agent that isn't connected are not kept.
+5. Import the Twilio number in ElevenLabs and assign the agent.
+
+The HubSpot private app also needs `scheduler.meetings.meeting-link.read`. Calls are deleted after 12 months. Don't connect a clinic's line until the agreements for patient information are signed.
+
 ## Settings
 
 | Name | Type | Purpose |
