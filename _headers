@@ -17,3 +17,9 @@
 
 /internal-service-menu
   X-Robots-Tag: noindex, nofollow, noarchive
+
+/alex-vallejo.vcf
+  Content-Type: text/vcard; charset=utf-8
+  Content-Disposition: inline; filename="alex-vallejo.vcf"
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex
